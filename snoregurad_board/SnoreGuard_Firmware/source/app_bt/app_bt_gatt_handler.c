@@ -771,7 +771,9 @@ void app_bt_notify_haptic_level(uint8_t level)
     wiced_bt_gatt_server_send_notification(
         hello_sensor_state.conn_id,
         HDLC_SLEEP_MONITOR_HAPTIC_INTENSITY_VALUE,
-        sizeof(app_haptic_intensity_value),
+        app_haptic_intensity_value_len,   /* declared in cycfg_gatt_db.c; the
+                                             extern array has incomplete type
+                                             so sizeof() is rejected here */
         app_haptic_intensity_value,
         NULL);
 
