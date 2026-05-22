@@ -755,6 +755,12 @@ void app_bt_morning_sync_send_next(void)
  * Push haptic level to the app immediately via BLE notify.
  * No-op if not connected or CCCD not enabled.
  *******************************************************************************/
+void app_bt_sync_haptic_level_attr(uint8_t level)
+{
+    if (level > 4u) level = 4u;
+    app_haptic_intensity_value[0] = level;
+}
+
 void app_bt_notify_haptic_level(uint8_t level)
 {
     if (level > 4u) level = 4u;

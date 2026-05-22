@@ -78,6 +78,11 @@ wiced_bt_gatt_status_t app_bt_set_value(
  * No-op if not connected or CCCD not enabled by the app. */
 void app_bt_notify_haptic_level(uint8_t level);
 
+/* Sync current haptic level to the GATT attribute table without sending a
+ * notification. Used by Motor_Controll.c to keep BLE reads accurate even
+ * when there is no app connected. */
+void app_bt_sync_haptic_level_attr(uint8_t level);
+
 /* Called by stat.c Sync_Logs_To_App() once the streaming loop finishes.
  * Marks the session as awaiting an ack write before clearing Stats. */
 void app_bt_sync_complete_pending_ack(void);
