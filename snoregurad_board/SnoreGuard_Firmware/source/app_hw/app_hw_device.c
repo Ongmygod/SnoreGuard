@@ -30,7 +30,24 @@
 #include "app_bt_event_handler.h"
 #include "app_bt_gatt_handler.h"
 #include "app_hw_device.h"
-#include "snore_detect.h"           /* snore_on_haptic_complete(), snore_haptic_level_increment() */
+/* snore_detect.h removed in the queue-architecture migration (Phase 2).
+ * The haptic shake state machine in this file is now dead code -- the
+ * actual motor pulse loop runs in Motor_task (main.c) calling MOTOR_PLUSE
+ * (Motor_Controll.c). The two snore_* hooks below are stubbed so the file
+ * still links; they are unreachable because haptic_motor_fire() is no
+ * longer called from anywhere in the new architecture. TODO Phase 2.x:
+ * delete the haptic_*_timer + level_btn_task code entirely. */
+#include "Motor_Controll.h"   /* increaseLVL() */
+static inline void snore_on_haptic_complete(void)
+{
+    /* No equivalent needed: Motor_task in main.c loops until pulse_finish. */
+}
+static inline void snore_haptic_level_increment(void)
+{
+    /* Forward to the queue-architecture equivalent so the level button
+     * (when SNOREGUARD_ENABLE_LEVEL_BUTTON is defined) still works. */
+    increaseLVL(0u, true);
+}
 #include "cyhal.h"
 #include "cy_retarget_io.h"
 #ifdef ENABLE_BT_SPY_LOG
@@ -427,12 +444,12 @@ void app_bt_hw_init(void)
                                    app_bt_timeout_led_blink);
 
     /* Main button task – priority 5 (must exceed audio task at 4) */
-    xTaskCreate(button_task,
-                "Button task",
-                BTN_TASK_STACK_SIZE,
-                NULL,
-                BTN_TASK_PRIORITY,
-                &button_handle);
+    /* Queue-architecture migration: the button task is now Button_Task in
+     * main.c (driven by xButtonQueue from ISRs on P9_3 / P9_2). The legacy
+     * button_task below is dead code -- do NOT spawn it here, two button
+     * tasks would race on the same GPIO. */
+    /* xTaskCreate(button_task, "Button task", ...) intentionally disabled */
+    (void)button_handle;
 
 #ifdef SNOREGUARD_ENABLE_LEVEL_BUTTON
     /* Optional level-adjustment button on P9_2 */

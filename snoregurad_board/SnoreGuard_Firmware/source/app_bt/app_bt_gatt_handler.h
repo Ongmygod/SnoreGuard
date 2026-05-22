@@ -78,4 +78,12 @@ wiced_bt_gatt_status_t app_bt_set_value(
  * No-op if not connected or CCCD not enabled by the app. */
 void app_bt_notify_haptic_level(uint8_t level);
 
+/* Called by stat.c Sync_Logs_To_App() once the streaming loop finishes.
+ * Marks the session as awaiting an ack write before clearing Stats. */
+void app_bt_sync_complete_pending_ack(void);
+
+/* Defined in app_bt_gatt_handler.c for stat.c's Sync_Logs_To_App() to call. */
+void Send_Log_To_App(uint32_t timestamp, uint8_t duration_s,
+                     uint8_t haptic_success, uint8_t haptic_flag);
+
 #endif /* SOURCE_APP_BT_APP_BT_GATT_HANDLER_H_ */

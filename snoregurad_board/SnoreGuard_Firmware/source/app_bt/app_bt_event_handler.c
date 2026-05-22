@@ -22,8 +22,16 @@
 #include "app_hw_device.h"
 #include "app_bt_event_handler.h"
 #include "app_bt_gatt_handler.h"
-#include "snore_detect.h"
-#include "snore_flash_log.h"
+/* snore_detect.h / snore_flash_log.h removed in the queue-architecture
+ * migration (Phase 2). Their hooks become no-ops here; equivalent behavior
+ * is now driven from main.c / stat.c / RTC.c. */
+#define BLE_CONNECT_TIMEOUT_S   300u  /* 5 min */
+#define BLE_TIME_SYNC_TIMEOUT_S  30u  /* 30 s */
+static inline void snore_on_connect_timeout(void)   { /* TODO: standalone hook */ }
+static inline void snore_on_time_sync_timeout(void) { /* TODO: fallback hook  */ }
+static inline void snore_on_ble_connected(void)     { }
+static inline void snore_on_ble_disconnected(void)  { }
+static inline void snore_log_init(void)             { /* moved to stat_flash_load() in main.c */ }
 #include "wiced_bt_stack.h"
 #include "wiced_bt_dev.h"
 #include "wiced_bt_ble.h"

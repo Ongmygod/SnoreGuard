@@ -27,8 +27,18 @@
 #include "app_bt_event_handler.h"
 #include "app_bt_gatt_handler.h"
 #include "app_hw_device.h"
-#include "snore_detect.h"
-#include "snore_flash_log.h"
+/* Queue-architecture migration: snore_detect / snore_flash_log replaced by
+ * RTC, stat, stat_flash, and Motor_Controll. */
+#include "RTC.h"
+#include "stat.h"
+#include "stat_flash.h"
+#include "Motor_Controll.h"
+#include "Share.h"
+#include <string.h>
+
+/* Set by this file (in the Log Transfer CCCD write path) and consumed by
+ * Button_Task in main.c, which then calls Sync_Logs_To_App(). */
+extern bool start_auto_sync_flag;
 #ifdef ENABLE_BT_SPY_LOG
 #include "cybt_debug_uart.h"
 #endif
@@ -364,7 +374,10 @@ app_bt_set_value(uint16_t attr_handle, uint8_t *p_val, uint16_t len)
                                    | ((uint32_t)p_val[1] << 8u)
                                    | ((uint32_t)p_val[2] << 16u)
                                    | ((uint32_t)p_val[3] << 24u);
-                    snore_set_epoch_base(epoch);
+                    /* RTC_Sync_And_Rebase walks Stats.Reports[] and adds the
+                     * offset so logs captured before sync are backfilled
+                     * with real calendar timestamps. */
+                    RTC_Sync_And_Rebase(epoch);
                     app_bt_on_time_sync_received();
                     printf("[GATT] Time Sync received: epoch=%lu\r\n",
                            (unsigned long)epoch);
@@ -387,6 +400,21 @@ app_bt_set_value(uint16_t attr_handle, uint8_t *p_val, uint16_t len)
                     printf("[GATT] WARN: Failed to save CCCD to flash.\r\n");
                 }
                 printf("[GATT] Log Transfer CCCD = 0x%02X\r\n", p_val[0]);
+
+                /* Auto-sync trigger: the moment the phone subscribes for
+                 * Log Transfer notifications, set the flag that Button_Task
+                 * polls. Button_Task then calls Sync_Logs_To_App(). This
+                 * removes the previous "user must short-press the button"
+                 * requirement. */
+                {
+                    uint16_t cccd_val = (uint16_t)p_val[0]
+                                      | ((uint16_t)p_val[1] << 8u);
+                    if (cccd_val == 0x0001u)
+                    {
+                        start_auto_sync_flag = true;
+                        printf("[GATT] start_auto_sync_flag SET\r\n");
+                    }
+                }
                 break;
 
             /* ----------------------------------------------------------------
@@ -424,7 +452,10 @@ app_bt_set_value(uint16_t attr_handle, uint8_t *p_val, uint16_t len)
                 {
                     printf("[MorningSync] Sync Ack received – clearing log.\r\n");
                     s_pending_ack = false;
-                    snore_log_clear();
+                    /* Queue-architecture: clear stat.c counters + Reports[]
+                     * and the kv-store keys. */
+                    memset(&Stats, 0, sizeof(SnoreStats_t));
+                    stat_flash_clear();
                 }
                 else if (p_val[0] == 0x00)
                 {
@@ -552,10 +583,66 @@ app_bt_gatt_req_read_by_type_handler(uint16_t conn_id,
 }
 
 /*******************************************************************************
- * Morning Sync: stream flash log events as BLE notifications
+ * Morning Sync (queue-architecture migration)
+ *
+ * The original state machine streamed snore_log events on each
+ * GATT_APP_BUFFER_TRANSMITTED_EVT. In the queue architecture the streaming
+ * is done by stat.c's Sync_Logs_To_App(), which loops over Stats.Reports[]
+ * and calls Send_Log_To_App() for each populated entry, sleeping 30 ms
+ * between notifications to avoid BLE TX buffer overflow.
+ *
+ * The two functions below are kept as no-ops so callers in app_hw_device.c
+ * and the GATT buffer-transmitted callback do not break. The new trigger
+ * path is: Log Transfer CCCD enable (above) -> start_auto_sync_flag ->
+ * Button_Task -> Sync_Logs_To_App().
  *******************************************************************************/
 
+void Send_Log_To_App(uint32_t timestamp, uint8_t duration_s,
+                     uint8_t haptic_success, uint8_t haptic_flag)
+{
+    if (0 == hello_sensor_state.conn_id) return;
+    if (!(app_log_transfer_cccd[0] & GATT_CLIENT_CONFIG_NOTIFICATION)) return;
+
+    uint8_t packet[7];
+    packet[0] = (uint8_t)(timestamp        & 0xFF);
+    packet[1] = (uint8_t)((timestamp >> 8 ) & 0xFF);
+    packet[2] = (uint8_t)((timestamp >> 16) & 0xFF);
+    packet[3] = (uint8_t)((timestamp >> 24) & 0xFF);
+    packet[4] = duration_s;
+    packet[5] = haptic_success;
+    packet[6] = haptic_flag;
+
+    wiced_bt_gatt_server_send_notification(
+        hello_sensor_state.conn_id,
+        HDLC_SLEEP_MONITOR_LOG_TRANSFER_VALUE,
+        sizeof(packet),
+        packet,
+        NULL);
+}
+
+/* When Sync_Logs_To_App() finishes its loop, mark pending so the ack
+ * handler clears the log only after the app confirms a successful insert. */
+void app_bt_sync_complete_pending_ack(void)
+{
+    s_pending_ack = true;
+}
+
 void app_bt_morning_sync_start(void)
+{
+    /* Deprecated: superseded by CCCD-enable auto-sync.
+     * Left as a forwarding stub for app_hw_device.c short-press handler
+     * (which is itself slated for removal). */
+    start_auto_sync_flag = true;
+}
+
+void app_bt_morning_sync_send_next(void)
+{
+    /* Deprecated: streaming is now done synchronously by Sync_Logs_To_App().
+     * The original chained-notification state machine no longer drives this. */
+}
+
+#if 0  /* --- legacy morning-sync state machine, retained for reference --- */
+void __legacy_app_bt_morning_sync_start(void)
 {
     if (0 == hello_sensor_state.conn_id)
     {
@@ -660,6 +747,8 @@ void app_bt_morning_sync_send_next(void)
         }
     }
 }
+
+#endif  /* --- end legacy morning-sync state machine --- */
 
 /*******************************************************************************
  * app_bt_notify_haptic_level
