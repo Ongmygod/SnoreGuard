@@ -65,35 +65,19 @@ class HapticIntensitySlider extends StatelessWidget {
             max: 4,
             divisions: 4,
             label: BleConstants.hapticLabels[level],
-            onChanged: sliderActive
+            onChanged: sliderActive ? (v) {} : null,
+            onChangeEnd: sliderActive
                 ? (v) => ble.setHapticLevel(v.round())
                 : null,
           ),
         ),
         const SizedBox(height: 8),
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Text(
-              'Current: ${BleConstants.hapticLabels[level]}',
-              style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color: AppColors.textPrimary,
-                    fontWeight: FontWeight.w600,
-                  ),
-            ),
-            OutlinedButton.icon(
-              onPressed: sliderActive
-                  ? () => _testHaptic(context, ble)
-                  : null,
-              icon: const Icon(Icons.vibration, size: 16),
-              label: const Text('Test'),
-              style: OutlinedButton.styleFrom(
-                padding: const EdgeInsets.symmetric(
-                    horizontal: 16, vertical: 8),
-                textStyle: const TextStyle(fontSize: 13),
+        Text(
+          'Current: ${BleConstants.hapticLabels[level]}',
+          style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                color: AppColors.textPrimary,
+                fontWeight: FontWeight.w600,
               ),
-            ),
-          ],
         ),
         if (!isConnected) ...[
           const SizedBox(height: 8),
@@ -118,19 +102,6 @@ class HapticIntensitySlider extends StatelessWidget {
     );
   }
 
-  Future<void> _testHaptic(BuildContext context, BleProvider ble) async {
-    // Re-write the current level to trigger a short buzz on the device
-    await ble.setHapticLevel(ble.hapticLevel);
-    if (context.mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-              'Test vibration sent at ${BleConstants.hapticLabels[ble.hapticLevel]}'),
-          duration: const Duration(seconds: 2),
-        ),
-      );
-    }
-  }
 }
 
 class _SectionHeader extends StatelessWidget {

@@ -85,13 +85,18 @@ const uint8_t gatt_database[] =
                 __UUID_DESCRIPTOR_CLIENT_CHARACTERISTIC_CONFIGURATION,
                 GATTDB_PERM_READABLE | GATTDB_PERM_WRITE_REQ),
 
-        /* Haptic Intensity: Read/Write, 0=20%, 1=40%, 2=60%, 3=80%, 4=100% */
+        /* Haptic Intensity: Read/Write/Notify — board pushes level on button press */
         CHARACTERISTIC_UUID128_WRITABLE(
             HDLC_SLEEP_MONITOR_HAPTIC_INTENSITY,
             HDLC_SLEEP_MONITOR_HAPTIC_INTENSITY_VALUE,
             __UUID_CHARACTERISTIC_SLEEP_MONITOR_HAPTIC_INTENSITY,
-            GATTDB_CHAR_PROP_READ | GATTDB_CHAR_PROP_WRITE | GATTDB_CHAR_PROP_WRITE_NO_RESPONSE,
+            GATTDB_CHAR_PROP_READ | GATTDB_CHAR_PROP_WRITE | GATTDB_CHAR_PROP_WRITE_NO_RESPONSE | GATTDB_CHAR_PROP_NOTIFY,
             GATTDB_PERM_READABLE | GATTDB_PERM_WRITE_REQ | GATTDB_PERM_WRITE_CMD),
+
+            CHAR_DESCRIPTOR_UUID16_WRITABLE(
+                HDLD_SLEEP_MONITOR_HAPTIC_INTENSITY_CLIENT_CHAR_CONFIG,
+                __UUID_DESCRIPTOR_CLIENT_CHARACTERISTIC_CONFIGURATION,
+                GATTDB_PERM_READABLE | GATTDB_PERM_WRITE_REQ),
 
         /* Sync Ack: Write-only, app sends 0x01 after saving all events to SQLite */
         CHARACTERISTIC_UUID128_WRITABLE(
@@ -132,6 +137,7 @@ uint8_t app_log_transfer_cccd[2]  = {0x00, 0x00};
 
 /* Haptic Intensity: default level 2 = 60% */
 uint8_t app_haptic_intensity_value[1] = {0x02};
+uint8_t app_haptic_intensity_cccd[2]  = {0x00, 0x00};
 
 /* Sync Ack: 1 byte written by app after successful DB insert (0x01 = ack, 0x00 = nack) */
 uint8_t app_sync_ack_value[1] = {0x00};
@@ -175,6 +181,10 @@ gatt_db_lookup_table_t app_gatt_db_ext_attr_tbl[] =
     { HDLC_SLEEP_MONITOR_HAPTIC_INTENSITY_VALUE,
       MAX_LEN_SLEEP_MONITOR_HAPTIC_INTENSITY, 1, app_haptic_intensity_value },
 
+    /* Haptic Intensity CCCD */
+    { HDLD_SLEEP_MONITOR_HAPTIC_INTENSITY_CLIENT_CHAR_CONFIG,
+      MAX_LEN_SLEEP_MONITOR_HAPTIC_INTENSITY_CCCD, 2, app_haptic_intensity_cccd },
+
     /* Sync Ack */
     { HDLC_SLEEP_MONITOR_SYNC_ACK_VALUE,
       MAX_LEN_SLEEP_MONITOR_SYNC_ACK, 1, app_sync_ack_value },
@@ -197,5 +207,6 @@ const uint16_t app_time_sync_value_len         = sizeof(app_time_sync_value);
 const uint16_t app_log_transfer_event_len      = sizeof(app_log_transfer_event);
 const uint16_t app_log_transfer_cccd_len       = sizeof(app_log_transfer_cccd);
 const uint16_t app_haptic_intensity_value_len  = sizeof(app_haptic_intensity_value);
+const uint16_t app_haptic_intensity_cccd_len   = sizeof(app_haptic_intensity_cccd);
 const uint16_t app_sync_ack_value_len          = sizeof(app_sync_ack_value);
 const uint16_t app_haptic_enable_value_len     = sizeof(app_haptic_enable_value);

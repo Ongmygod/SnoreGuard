@@ -39,6 +39,13 @@
 #define SNORE_EPISODE_MIN_DUR_S         3u   /* drop episodes shorter than this */
 #define SNORE_EPISODE_MAX_DUR_S       240u   /* safety cap below uint8_t 255 clamp */
 
+/* Audio suppression window after haptic fires. Covers the full shake sequence
+ * (HAPTIC_SHAKE_ROUNDS x (HAPTIC_SHAKE_ON_MS + HAPTIC_SHAKE_OFF_MS) = ~6 s)
+ * plus a 2 s margin so motor vibration coupling into the mic does not get
+ * decoded as a snore by the IMAI model and incorrectly fail the post-haptic
+ * window. */
+#define SNORE_HAPTIC_AUDIO_SUPPRESS_S   8u
+
 /* BLE timeout parameters */
 #define BLE_CONNECT_TIMEOUT_S         300u    /* 5 min: enter standalone if no BLE */
 #define BLE_TIME_SYNC_TIMEOUT_S       30u     /* 30 s: fallback if no epoch write */

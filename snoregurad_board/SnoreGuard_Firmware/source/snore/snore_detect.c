@@ -26,6 +26,7 @@
 #include "posture_validation.h"
 #include "rtc_time.h"
 #include "app_hw_device.h"   /* haptic_motor_fire() */
+#include "app_bt_gatt_handler.h"  /* app_bt_notify_haptic_level() */
 #include "cy_retarget_io.h"
 
 #include <FreeRTOS.h>
@@ -67,6 +68,12 @@ static uint8_t  s_haptic_level = 2;  /* default 60% */
 /* Haptic enable flag: motor will not fire when false */
 static bool     s_haptic_enabled = true;
 
+/* Audio detection is forced to "no snore" until this uptime (seconds).
+ * Set by trigger_haptic() so motor-vibration coupling into the mic does
+ * not produce false snore frames that incorrectly fail the post-haptic
+ * window or push 0-duration ghost entries into the sliding window.    */
+static uint32_t s_audio_suppress_until_up = 0;
+
 /*******************************************************************************
  * Private Timestamp State
  *******************************************************************************/
@@ -95,6 +102,7 @@ void snore_detect_init(void)
     s_post_haptic_open      = false;
     s_time_sync_state       = TIME_SYNC_NONE;
     s_haptic_enabled        = true;
+    s_audio_suppress_until_up = 0;
 
 #ifdef SNOREGUARD_DEBUG_LOG
     printf("[SnoreDetect] Initialized.\r\n");
@@ -283,6 +291,7 @@ static void trigger_haptic(void)
     s_haptic_fired_at_s = uptime_seconds();
     s_post_haptic_open  = true;
     s_post_haptic_ts    = s_haptic_fired_at_s;
+    s_audio_suppress_until_up = s_haptic_fired_at_s + SNORE_HAPTIC_AUDIO_SUPPRESS_S;
 
     /* Start fast 10-s posture validation (auto-escalation layer) */
     posture_validation_start();
@@ -322,6 +331,15 @@ static void process_snore_frame(bool snore_now)
 {
     uint32_t now_s = uptime_seconds();
     uint32_t ts    = snore_get_timestamp();
+
+    /* Mute audio decisions while the haptic motor is shaking â€” its vibration
+     * couples back into the PDM mic and the IMAI model decodes the noise as
+     * a snore. Without this, the very next inference frame after firing would
+     * fail the post-haptic window and log a 0-duration "No effect" event. */
+    if (now_s < s_audio_suppress_until_up)
+    {
+        snore_now = false;
+    }
 
     /* --- Update cooldown state --- */
     if (s_haptic_cooldown)
@@ -510,6 +528,7 @@ void snore_set_haptic_level(uint8_t level)
 {
     if (level > 4u) level = 4u;
     s_haptic_level = level;
+    app_bt_notify_haptic_level(s_haptic_level);
 #ifdef SNOREGUARD_DEBUG_LOG
     printf("[SnoreDetect] Haptic level set to %u (%u%%)\r\n",
            level, 20u + level * 20u);
@@ -533,6 +552,7 @@ void snore_haptic_level_increment(void)
     {
         s_haptic_level++;
     }
+    app_bt_notify_haptic_level(s_haptic_level);
     /* Always print – this is an important event regardless of debug flag */
     printf("[SnoreDetect] Haptic level bumped to %u (%u%%)\r\n",
            s_haptic_level, 20u + s_haptic_level * 20u);

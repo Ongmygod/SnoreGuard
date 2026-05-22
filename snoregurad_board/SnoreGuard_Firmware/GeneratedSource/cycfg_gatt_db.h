@@ -84,10 +84,12 @@
 #define HDLD_SLEEP_MONITOR_LOG_TRANSFER_CLIENT_CHAR_CONFIG  0x000F
 #define MAX_LEN_SLEEP_MONITOR_LOG_TRANSFER_CCCD             0x0002
 
-/* Haptic Intensity Characteristic (Read/Write, 1 byte, level 0-4 = 20-100%) */
+/* Haptic Intensity Characteristic (Read/Write/Notify, 1 byte, level 0-4 = 20-100%) */
 #define HDLC_SLEEP_MONITOR_HAPTIC_INTENSITY                 0x0010
 #define HDLC_SLEEP_MONITOR_HAPTIC_INTENSITY_VALUE           0x0011
 #define MAX_LEN_SLEEP_MONITOR_HAPTIC_INTENSITY              0x0001
+#define HDLD_SLEEP_MONITOR_HAPTIC_INTENSITY_CLIENT_CHAR_CONFIG  0x0012
+#define MAX_LEN_SLEEP_MONITOR_HAPTIC_INTENSITY_CCCD         0x0002
 
 /* Sync Ack Characteristic (Write Only, 1 byte)
  * App writes 0x01 after successfully saving all events to SQLite.
@@ -98,8 +100,8 @@
     0x55, 0x44, 0x33, 0x22, 0x11, 0x00, 0xF6, 0xA0, \
     0x10, 0x47, 0x21, 0x4B, 0x98, 0x56, 0x1F, 0xE4
 
-#define HDLC_SLEEP_MONITOR_SYNC_ACK                         0x0012
-#define HDLC_SLEEP_MONITOR_SYNC_ACK_VALUE                   0x0013
+#define HDLC_SLEEP_MONITOR_SYNC_ACK                         0x0013
+#define HDLC_SLEEP_MONITOR_SYNC_ACK_VALUE                   0x0014
 #define MAX_LEN_SLEEP_MONITOR_SYNC_ACK                      0x0001
 
 /* Haptic Enable Characteristic (Read/Write, 1 byte)
@@ -110,8 +112,8 @@
     0x55, 0x44, 0x33, 0x22, 0x11, 0x00, 0xF6, 0xA0, \
     0x10, 0x47, 0x21, 0x4B, 0x98, 0x56, 0x1F, 0xE5
 
-#define HDLC_SLEEP_MONITOR_HAPTIC_ENABLE                    0x0014
-#define HDLC_SLEEP_MONITOR_HAPTIC_ENABLE_VALUE              0x0015
+#define HDLC_SLEEP_MONITOR_HAPTIC_ENABLE                    0x0015
+#define HDLC_SLEEP_MONITOR_HAPTIC_ENABLE_VALUE              0x0016
 #define MAX_LEN_SLEEP_MONITOR_HAPTIC_ENABLE                 0x0001
 
 /* --- Lookup Table Type --- */
@@ -154,6 +156,8 @@ extern const uint16_t app_log_transfer_cccd_len;
 /* Sleep Monitor: Haptic Intensity */
 extern uint8_t  app_haptic_intensity_value[];
 extern const uint16_t app_haptic_intensity_value_len;
+extern uint8_t  app_haptic_intensity_cccd[];
+extern const uint16_t app_haptic_intensity_cccd_len;
 
 /* Sleep Monitor: Sync Ack */
 extern uint8_t  app_sync_ack_value[];

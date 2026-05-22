@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_blue_plus/flutter_blue_plus.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import '../models/snore_event.dart';
 import '../services/ble/ble_service.dart';
 import '../services/ble/ble_constants.dart';
@@ -10,6 +11,8 @@ import '../utils/permission_utils.dart';
 class BleProvider extends ChangeNotifier {
   final BleService _bleService = BleService();
   final SnoreEventDao _dao = SnoreEventDao();
+
+  static const _keyDeviceId = 'snoreguard_device_id';
 
   BleConnectionState _connectionState = BleConnectionState.disconnected;
   List<ScanResult> _scanResults = [];
@@ -23,9 +26,12 @@ class BleProvider extends ChangeNotifier {
   String? _connectedDeviceName;
   bool _permissionsGranted = false;
   bool _bluetoothOn = false;
+  String? _savedDeviceId;
+  bool _isAutoConnecting = false;
 
   StreamSubscription<BleConnectionState>? _stateSub;
   StreamSubscription<BluetoothAdapterState>? _adapterSub;
+  StreamSubscription<int>? _hapticNotifySub;
 
   // ---------- Getters ----------
   BleConnectionState get connectionState => _connectionState;
@@ -42,16 +48,29 @@ class BleProvider extends ChangeNotifier {
   bool get bluetoothOn => _bluetoothOn;
   bool get isConnected => _connectionState == BleConnectionState.connected;
   bool get isScanning => _connectionState == BleConnectionState.scanning;
+  String? get savedDeviceId => _savedDeviceId;
+  bool get isAutoConnecting => _isAutoConnecting;
 
   // ---------- Init ----------
 
-  /// Initialize BLE: check permissions and adapter state.
+  /// Initialize BLE: check permissions and adapter state, then auto-connect if a device was saved.
   Future<void> initialize() async {
+    final prefs = await SharedPreferences.getInstance();
+    _savedDeviceId = prefs.getString(_keyDeviceId);
+
     // Watch connection state changes from BleService
     _stateSub = _bleService.connectionStateStream.listen((state) {
       _connectionState = state;
       _connectedDeviceName = _bleService.connectedDeviceName;
       notifyListeners();
+    });
+
+    // Receive haptic level pushes from the board in real time.
+    _hapticNotifySub = _bleService.hapticLevelStream.listen((level) {
+      if (level != _hapticLevel) {
+        _hapticLevel = level;
+        notifyListeners();
+      }
     });
 
     // Watch Bluetooth adapter state
@@ -66,6 +85,10 @@ class BleProvider extends ChangeNotifier {
 
     _permissionsGranted = await PermissionUtils.areBlePermissionsGranted();
     notifyListeners();
+
+    if (_savedDeviceId != null && _bluetoothOn && _permissionsGranted) {
+      autoConnect(); // intentionally not awaited
+    }
   }
 
   // ---------- Scan ----------
@@ -105,6 +128,28 @@ class BleProvider extends ChangeNotifier {
     await _bleService.stopScan();
   }
 
+  // ---------- Auto-connect ----------
+
+  /// Reconnect to the last known device without scanning.
+  Future<void> autoConnect() async {
+    if (_savedDeviceId == null) return;
+    if (isConnected || _isAutoConnecting) return;
+
+    _isAutoConnecting = true;
+    _clearError();
+    notifyListeners();
+
+    try {
+      final device = BluetoothDevice.fromId(_savedDeviceId!);
+      await connectToDevice(device);
+    } catch (_) {
+      // Error already set by connectToDevice
+    } finally {
+      _isAutoConnecting = false;
+      notifyListeners();
+    }
+  }
+
   // ---------- Connect ----------
 
   Future<void> connectToDevice(BluetoothDevice device) async {
@@ -122,6 +167,12 @@ class BleProvider extends ChangeNotifier {
       // Read haptic enable state from device
       final enabled = await _bleService.readHapticEnabled();
       if (enabled != null) _hapticEnabled = enabled;
+
+      // Persist device ID for auto-connect on next app launch
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString(_keyDeviceId, device.remoteId.toString());
+      _savedDeviceId = device.remoteId.toString();
+
     } on TimeoutException {
       _setError('Connection timed out. Move closer to the device and try again.');
     } on StateError catch (e) {
@@ -271,6 +322,7 @@ class BleProvider extends ChangeNotifier {
 
   @override
   void dispose() {
+    _hapticNotifySub?.cancel();
     _stateSub?.cancel();
     _adapterSub?.cancel();
     _bleService.dispose();

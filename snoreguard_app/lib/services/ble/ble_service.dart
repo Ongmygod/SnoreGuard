@@ -29,16 +29,19 @@ class BleService {
 
   StreamSubscription<BluetoothConnectionState>? _connectionSub;
   StreamSubscription<List<int>>? _notificationSub;
+  StreamSubscription<List<int>>? _hapticNotifySub;
 
   final _stateController =
       StreamController<BleConnectionState>.broadcast();
   final _syncProgressController =
       StreamController<SyncProgress>.broadcast();
+  final _hapticLevelController = StreamController<int>.broadcast();
 
   Stream<BleConnectionState> get connectionStateStream =>
       _stateController.stream;
   Stream<SyncProgress> get syncProgressStream =>
       _syncProgressController.stream;
+  Stream<int> get hapticLevelStream => _hapticLevelController.stream;
 
   BleConnectionState _state = BleConnectionState.disconnected;
   BleConnectionState get currentState => _state;
@@ -156,6 +159,15 @@ class BleService {
       _connectedDeviceName = device.platformName.isNotEmpty
           ? device.platformName
           : BleConstants.deviceName;
+
+      // Subscribe to haptic intensity notifications from the board.
+      await _hapticIntensityChar!.setNotifyValue(true);
+      _hapticNotifySub = _hapticIntensityChar!.lastValueStream.listen((value) {
+        if (value.isNotEmpty) {
+          _hapticLevelController.add(value[0].clamp(0, 4));
+        }
+      });
+
       _setState(BleConnectionState.connected);
       return true;
     } catch (e) {
@@ -166,6 +178,8 @@ class BleService {
   }
 
   void _onDeviceDisconnected() {
+    _hapticNotifySub?.cancel();
+    _hapticNotifySub = null;
     _device = null;
     _timeSyncChar = null;
     _logTransferChar = null;
@@ -345,7 +359,9 @@ class BleService {
   void dispose() {
     _connectionSub?.cancel();
     _notificationSub?.cancel();
+    _hapticNotifySub?.cancel();
     _stateController.close();
     _syncProgressController.close();
+    _hapticLevelController.close();
   }
 }

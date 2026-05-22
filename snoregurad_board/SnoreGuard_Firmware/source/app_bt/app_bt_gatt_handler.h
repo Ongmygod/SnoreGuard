@@ -74,4 +74,8 @@ wiced_bt_gatt_status_t app_bt_set_value(
     uint8_t *p_val,
     uint16_t len);
 
+/* Push current haptic level to the app via BLE notify.
+ * No-op if not connected or CCCD not enabled by the app. */
+void app_bt_notify_haptic_level(uint8_t level);
+
 #endif /* SOURCE_APP_BT_APP_BT_GATT_HANDLER_H_ */

@@ -8,6 +8,7 @@ import '../screens/onboarding/onboarding_screen.dart';
 import '../screens/home/home_screen.dart';
 import '../screens/session_detail/session_detail_screen.dart';
 import '../screens/settings/settings_screen.dart';
+import '../widgets/auto_connect_overlay.dart';
 
 class SnoreGuardApp extends StatelessWidget {
   const SnoreGuardApp({super.key});
@@ -30,7 +31,7 @@ class SnoreGuardApp extends StatelessWidget {
           if (!settings.onboardingComplete) {
             return const OnboardingScreen();
           }
-          return const HomeScreen();
+          return const AutoConnectOverlay(child: HomeScreen());
         },
       ),
       // Named routes for push navigation

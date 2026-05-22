@@ -455,6 +455,18 @@ app_bt_set_value(uint16_t attr_handle, uint8_t *p_val, uint16_t len)
                 break;
 
             /* ----------------------------------------------------------------
+             * Haptic Intensity CCCD Write
+             * Phone subscribes/unsubscribes to haptic level push notifications.
+             * ---------------------------------------------------------------- */
+            case HDLD_SLEEP_MONITOR_HAPTIC_INTENSITY_CLIENT_CHAR_CONFIG:
+                if (len != 2)
+                    return WICED_BT_GATT_INVALID_ATTR_LEN;
+                app_haptic_intensity_cccd[0] = p_val[0];
+                app_haptic_intensity_cccd[1] = p_val[1];
+                printf("[GATT] Haptic Intensity CCCD = 0x%02X\r\n", p_val[0]);
+                break;
+
+            /* ----------------------------------------------------------------
              * Generic Attribute service-changed CCCD (required by BLE spec)
              * ---------------------------------------------------------------- */
             case HDLD_GATT_SERVICE_CHANGED_CLIENT_CHAR_CONFIG:
@@ -647,4 +659,33 @@ void app_bt_morning_sync_send_next(void)
             s_morning_sync_active = false;
         }
     }
+}
+
+/*******************************************************************************
+ * app_bt_notify_haptic_level
+ * Push haptic level to the app immediately via BLE notify.
+ * No-op if not connected or CCCD not enabled.
+ *******************************************************************************/
+void app_bt_notify_haptic_level(uint8_t level)
+{
+    if (level > 4u) level = 4u;
+
+    /* Sync GATT attribute table so reads also return the live value */
+    app_haptic_intensity_value[0] = level;
+
+    /* Guard: no connection or app has not subscribed */
+    if (0 == hello_sensor_state.conn_id)
+        return;
+    if (!(app_haptic_intensity_cccd[0] & GATT_CLIENT_CONFIG_NOTIFICATION))
+        return;
+
+    wiced_bt_gatt_server_send_notification(
+        hello_sensor_state.conn_id,
+        HDLC_SLEEP_MONITOR_HAPTIC_INTENSITY_VALUE,
+        sizeof(app_haptic_intensity_value),
+        app_haptic_intensity_value,
+        NULL);
+
+    printf("[GATT] Haptic notify → level %u (%u%%)\r\n",
+           level, 20u + level * 20u);
 }
