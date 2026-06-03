@@ -1,0 +1,494 @@
+﻿<mxfile host="app.diagrams.net" agent="Claude" pages="2">
+  <diagram name="SnoreGuard Firmware Function Blocks" id="snoreguard-fw">
+    <mxGraphModel dx="2400" dy="1600" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="2200" pageHeight="1700" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <!-- ============ TITLE ============ -->
+        <mxCell id="title" value="SnoreGuard Firmware — Function Block &amp; Trigger Diagram" style="text;html=1;align=center;verticalAlign=middle;fontSize=22;fontStyle=1;fontColor=#1A237E;" vertex="1" parent="1">
+          <mxGeometry x="600" y="10" width="1000" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="subtitle" value="Boot chain (top) → FreeRTOS task pipeline (middle, queue-driven) → Shared flags (bottom)" style="text;html=1;align=center;verticalAlign=middle;fontSize=13;fontStyle=2;fontColor=#555;" vertex="1" parent="1">
+          <mxGeometry x="600" y="48" width="1000" height="20" as="geometry" />
+        </mxCell>
+        <!-- ============ LEGEND ============ -->
+        <mxCell id="legend_box" value="LEGEND" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FAFAFA;strokeColor=#9E9E9E;verticalAlign=top;fontStyle=1;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="40" y="70" width="200" height="220" as="geometry" />
+        </mxCell>
+        <mxCell id="lg1" value="main.c" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E3F2FD;strokeColor=#1565C0;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="55" y="100" width="80" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="lg2" value="Audio.c" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFF3E0;strokeColor=#E65100;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="145" y="100" width="80" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="lg3" value="Detection_Logic.c" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F3E5F5;strokeColor=#6A1B9A;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="55" y="130" width="170" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="lg4" value="Motor_Controll.c" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFEBEE;strokeColor=#C62828;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="55" y="160" width="170" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="lg5" value="RTC.c / BLE" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E8F5E9;strokeColor=#2E7D32;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="55" y="190" width="170" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="lg6" value="Queue (FreeRTOS)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFF9C4;strokeColor=#F9A825;fontSize=10;shape=parallelogram;" vertex="1" parent="1">
+          <mxGeometry x="55" y="220" width="170" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="lg7" value="Shared flag" style="ellipse;whiteSpace=wrap;html=1;fillColor=#ECEFF1;strokeColor=#455A64;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="55" y="250" width="170" height="24" as="geometry" />
+        </mxCell>
+        <!-- ============ BOOT CHAIN ============ -->
+        <mxCell id="boot_group" value="BOOT CHAIN — main() initializes everything sequentially, then starts the FreeRTOS scheduler" style="rounded=1;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#1565C0;dashed=1;verticalAlign=top;fontSize=12;fontStyle=1;fontColor=#1565C0;" vertex="1" parent="1">
+          <mxGeometry x="280" y="80" width="1860" height="180" as="geometry" />
+        </mxCell>
+        <mxCell id="main" value="main()&#xa;[CM4 entry]" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#1565C0;strokeColor=#0D47A1;fontColor=#FFFFFF;fontStyle=1;fontSize=13;" vertex="1" parent="1">
+          <mxGeometry x="320" y="160" width="120" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="init_board" value="init_board()&#xa;cybsp_init + UART" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E3F2FD;strokeColor=#1565C0;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="490" y="115" width="140" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="halt" value="halt_error()&#xa;infinite loop on err" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E3F2FD;strokeColor=#1565C0;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="490" y="180" width="140" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="rtc_init" value="RTC_Init_Start()&#xa;UNIX clock seed" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E8F5E9;strokeColor=#2E7D32;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="660" y="115" width="140" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="motor_setup" value="MOTOR_SETUP()&#xa;PWM on P9_1 @1kHz" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFEBEE;strokeColor=#C62828;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="820" y="115" width="150" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="btn_setup" value="BUTTON_SETUP()&#xa;P9_2 + P9_3 PullUp&#xa;register ISRs (falling)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E3F2FD;strokeColor=#1565C0;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="990" y="105" width="170" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="audio_init" value="Audio_Init()&#xa;PDM/PCM 16 kHz, 16-bit&#xa;gain=20" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFF3E0;strokeColor=#E65100;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="1180" y="105" width="170" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="imai_init" value="IMAI_init()&#xa;Load AI model" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFF3E0;strokeColor=#E65100;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="1370" y="115" width="130" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="bt_init" value="Bluetooth Stack&#xa;+ Bonding init" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E8F5E9;strokeColor=#2E7D32;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="1520" y="115" width="130" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="create_q" value="Create Queues:&#xa;xAIQueue / xMotorQueue&#xa;xDebugQueue / xButtonQueue" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFF9C4;strokeColor=#F9A825;fontSize=10;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="1670" y="105" width="200" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="start_sched" value="Create 5 Tasks&#xa;vTaskStartScheduler()" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#1565C0;strokeColor=#0D47A1;fontColor=#FFFFFF;fontStyle=1;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="1890" y="115" width="190" height="50" as="geometry" />
+        </mxCell>
+        <!-- Boot chain edges -->
+        <mxCell id="e_boot1" style="endArrow=classic;html=1;strokeColor=#0D47A1;strokeWidth=2;" edge="1" parent="1" source="main" target="init_board">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_boot1b" style="endArrow=classic;html=1;strokeColor=#B71C1C;strokeWidth=1;dashed=1;" edge="1" parent="1" source="init_board" target="halt">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint as="sourcePoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_boot2" style="endArrow=classic;html=1;strokeColor=#0D47A1;strokeWidth=2;" edge="1" parent="1" source="init_board" target="rtc_init">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_boot3" style="endArrow=classic;html=1;strokeColor=#0D47A1;strokeWidth=2;" edge="1" parent="1" source="rtc_init" target="motor_setup">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_boot4" style="endArrow=classic;html=1;strokeColor=#0D47A1;strokeWidth=2;" edge="1" parent="1" source="motor_setup" target="btn_setup">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_boot5" style="endArrow=classic;html=1;strokeColor=#0D47A1;strokeWidth=2;" edge="1" parent="1" source="btn_setup" target="audio_init">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_boot6" style="endArrow=classic;html=1;strokeColor=#0D47A1;strokeWidth=2;" edge="1" parent="1" source="audio_init" target="imai_init">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_boot7" style="endArrow=classic;html=1;strokeColor=#0D47A1;strokeWidth=2;" edge="1" parent="1" source="imai_init" target="bt_init">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_boot8" style="endArrow=classic;html=1;strokeColor=#0D47A1;strokeWidth=2;" edge="1" parent="1" source="bt_init" target="create_q">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_boot9" style="endArrow=classic;html=1;strokeColor=#0D47A1;strokeWidth=2;" edge="1" parent="1" source="create_q" target="start_sched">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <!-- ============ HARDWARE TRIGGERS (LEFT COLUMN) ============ -->
+        <mxCell id="hw_group" value="HARDWARE TRIGGERS" style="rounded=1;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#6A1B9A;dashed=1;verticalAlign=top;fontSize=12;fontStyle=1;fontColor=#6A1B9A;" vertex="1" parent="1">
+          <mxGeometry x="40" y="320" width="240" height="700" as="geometry" />
+        </mxCell>
+        <mxCell id="mic_hw" value="🎙️ PDM/PCM Microphone&#xa;(hardware)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#EDE7F6;strokeColor=#4527A0;fontSize=11;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="60" y="360" width="200" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="btn1_hw" value="🔘 Button 1 (P9_2)&#xa;Falling-edge IRQ" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#EDE7F6;strokeColor=#4527A0;fontSize=11;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="60" y="500" width="200" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="btn2_hw" value="🔘 Button 2 (P9_3)&#xa;Falling-edge IRQ" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#EDE7F6;strokeColor=#4527A0;fontSize=11;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="60" y="600" width="200" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="btn_h1" value="button_handler()&#xa;ISR — checks btn2 held&#xa;→ EVT_BUT1 or EVT_BOTH" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E3F2FD;strokeColor=#1565C0;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="60" y="700" width="200" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="btn_h2" value="button_handler_2()&#xa;ISR — checks btn1 held&#xa;→ EVT_BUT2 or EVT_BOTH" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E3F2FD;strokeColor=#1565C0;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="60" y="780" width="200" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="ble_hw" value="📱 BLE GATT (Phone)&#xa;writes is_haptic_enabled&#xa;reads notifications" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#EDE7F6;strokeColor=#4527A0;fontSize=11;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="60" y="880" width="200" height="80" as="geometry" />
+        </mxCell>
+        <!-- HW → ISR edges -->
+        <mxCell id="e_hw1" style="endArrow=classic;html=1;strokeColor=#4527A0;strokeWidth=2;" edge="1" parent="1" source="btn1_hw" target="btn_h1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_hw2" style="endArrow=classic;html=1;strokeColor=#4527A0;strokeWidth=2;" edge="1" parent="1" source="btn2_hw" target="btn_h2">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <!-- ============ AUDIO TASK ============ -->
+        <mxCell id="audio_task" value="Audio_task()  [prio 5 — highest]&#xa;Loop: read mic → AI → push result&#xa;sleep 10 ms" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#1565C0;strokeColor=#0D47A1;fontColor=#FFFFFF;fontStyle=1;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="320" y="360" width="280" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="audio_proc" value="Audio_Process()&#xa;• read 512 PCM samples&#xa;• normalize to [-1,1]&#xa;• IMAI_run() → label_scores[]&#xa;• pick best_label + max_score&#xa;return Audio_AI_Result_t" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFF3E0;strokeColor=#E65100;fontSize=10;align=left;" vertex="1" parent="1">
+          <mxGeometry x="320" y="460" width="280" height="120" as="geometry" />
+        </mxCell>
+        <mxCell id="imai_run" value="IMAI_run()&#xa;DEEPCRAFT model inference" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFE0B2;strokeColor=#E65100;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="320" y="600" width="280" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="xAIQueue" value="xAIQueue&#xa;(evt_ai_result {label})" style="shape=parallelogram;perimeter=parallelogramPerimeter;whiteSpace=wrap;html=1;fillColor=#FFF9C4;strokeColor=#F9A825;fontSize=11;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="640" y="370" width="220" height="60" as="geometry" />
+        </mxCell>
+        <!-- mic → audio_task → audio_proc → IMAI → xAIQueue -->
+        <mxCell id="e_a0" style="endArrow=classic;html=1;strokeColor=#4527A0;strokeWidth=2;" edge="1" parent="1" source="mic_hw" target="audio_task">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_a1" style="endArrow=classic;html=1;strokeColor=#0D47A1;strokeWidth=2;" edge="1" parent="1" source="audio_task" target="audio_proc">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_a2" style="endArrow=classic;html=1;strokeColor=#E65100;strokeWidth=2;" edge="1" parent="1" source="audio_proc" target="imai_run">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_a3" value="push" style="endArrow=classic;html=1;strokeColor=#F9A825;strokeWidth=3;fontSize=11;fontStyle=1;" edge="1" parent="1" source="audio_task" target="xAIQueue">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <!-- ============ DETECTION TASK ============ -->
+        <mxCell id="det_task" value="Detection_task()  [prio 4]&#xa;Loop: pop AI result → snore logic → motor cmd" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#6A1B9A;strokeColor=#4A148C;fontColor=#FFFFFF;fontStyle=1;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="900" y="360" width="320" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="snore_slide" value="Snore_sliding()&#xa;• maintain snore_history[30] window&#xa;• if count ≥ 5 in 30 frames → SNORE!&#xa;• 30 s cooldown after detection&#xa;• sets POSTURE_CON flag" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F3E5F5;strokeColor=#6A1B9A;fontSize=10;align=left;" vertex="1" parent="1">
+          <mxGeometry x="900" y="460" width="320" height="100" as="geometry" />
+        </mxCell>
+        <mxCell id="post_conf" value="POSTURE_CONFIRMATION()&#xa;• gated on POSTURE_CON &amp; pulse_finish&#xa;• if AI still &#39;snore&#39; → call increaseLVL()&#xa;  (is_manual=false → clamps at LV5)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F3E5F5;strokeColor=#6A1B9A;fontSize=10;align=left;" vertex="1" parent="1">
+          <mxGeometry x="900" y="580" width="320" height="90" as="geometry" />
+        </mxCell>
+        <mxCell id="snore_dura" value="SNORE_DURA()&#xa;compute episode duration (s)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F3E5F5;strokeColor=#6A1B9A;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="900" y="690" width="320" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="send_log" value="Send_Log_To_App()&#xa;7-byte BLE GATT notification:&#xa;{timestamp, duration_s, haptic_success, haptic_flag}" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E8F5E9;strokeColor=#2E7D32;fontSize=10;align=left;" vertex="1" parent="1">
+          <mxGeometry x="900" y="760" width="320" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="rtc_get" value="RTC_Get_Unix()&#xa;current UNIX time" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E8F5E9;strokeColor=#2E7D32;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="900" y="850" width="320" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="xMotorQueue" value="xMotorQueue&#xa;(evt_motor_trig {trigger=1})" style="shape=parallelogram;perimeter=parallelogramPerimeter;whiteSpace=wrap;html=1;fillColor=#FFF9C4;strokeColor=#F9A825;fontSize=11;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="1260" y="370" width="240" height="60" as="geometry" />
+        </mxCell>
+        <!-- xAIQueue → det_task → snore_slide → ... -->
+        <mxCell id="e_d0" value="pop" style="endArrow=classic;html=1;strokeColor=#F9A825;strokeWidth=3;fontSize=11;fontStyle=1;" edge="1" parent="1" source="xAIQueue" target="det_task">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_d1" style="endArrow=classic;html=1;strokeColor=#4A148C;strokeWidth=2;" edge="1" parent="1" source="det_task" target="snore_slide">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_d2" style="endArrow=classic;html=1;strokeColor=#4A148C;strokeWidth=2;" edge="1" parent="1" source="snore_slide" target="post_conf">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_d3" style="endArrow=classic;html=1;strokeColor=#4A148C;strokeWidth=2;" edge="1" parent="1" source="post_conf" target="snore_dura">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_d4" style="endArrow=classic;html=1;strokeColor=#4A148C;strokeWidth=2;" edge="1" parent="1" source="snore_dura" target="send_log">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_d5" style="endArrow=classic;html=1;strokeColor=#2E7D32;strokeWidth=1;dashed=1;" edge="1" parent="1" source="send_log" target="rtc_get">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_d6" value="if snore detected → push trigger=1" style="endArrow=classic;html=1;strokeColor=#F9A825;strokeWidth=3;fontSize=10;fontStyle=1;" edge="1" parent="1" source="snore_slide" target="xMotorQueue">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <!-- send_log → BLE phone -->
+        <mxCell id="e_ble1" value="GATT notify" style="endArrow=classic;html=1;strokeColor=#2E7D32;strokeWidth=2;fontSize=10;" edge="1" parent="1" source="send_log" target="ble_hw">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="650" y="795" />
+              <mxPoint x="160" y="795" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <!-- ============ MOTOR TASK ============ -->
+        <mxCell id="motor_task" value="Motor_task()  [prio 3]&#xa;Loop: pop trigger → pulse loop until pulse_finish" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#C62828;strokeColor=#B71C1C;fontColor=#FFFFFF;fontStyle=1;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="1540" y="360" width="320" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="motor_pulse" value="MOTOR_PLUSE()&#xa;• abort if !is_haptic_enabled&#xa;• every 1 s → shake_count++&#xa;• repeat SHAKE_ROUND (6) cycles&#xa;• calls Motor_Check() → pulse_finish=true" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFEBEE;strokeColor=#C62828;fontSize=10;align=left;" vertex="1" parent="1">
+          <mxGeometry x="1540" y="460" width="320" height="100" as="geometry" />
+        </mxCell>
+        <mxCell id="motor_on" value="MOTOR_ON(intensity)&#xa;PWM duty = intensity %&#xa;guards: !MOTOR_STATUS &amp; is_haptic_enabled" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFEBEE;strokeColor=#C62828;fontSize=10;align=left;" vertex="1" parent="1">
+          <mxGeometry x="1540" y="580" width="320" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="motor_off" value="MOTOR_OFF()&#xa;PWM duty = 0% after ≥1 s on&#xa;clears MOTOR_STATUS" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFEBEE;strokeColor=#C62828;fontSize=10;align=left;" vertex="1" parent="1">
+          <mxGeometry x="1540" y="670" width="320" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="adjustment" value="ADJUSTMENT()&#xa;LV1=20% / LV2=40% / LV3=60% / LV4=80% / LV5=100%&#xa;→ feeds intensity into MOTOR_ON" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFEBEE;strokeColor=#C62828;fontSize=10;align=left;" vertex="1" parent="1">
+          <mxGeometry x="1540" y="750" width="320" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="inc_lvl" value="increaseLVL()&#xa;LV1→LV2→…→LV5&#xa;is_manual=true  → wraps LV5→LV1&#xa;is_manual=false → clamps at LV5" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFEBEE;strokeColor=#C62828;fontSize=10;align=left;" vertex="1" parent="1">
+          <mxGeometry x="1540" y="840" width="320" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="motor_pin" value="⚙️ PWM out P9_1 → Haptic Motor" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#EDE7F6;strokeColor=#4527A0;fontSize=11;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="1900" y="610" width="220" height="50" as="geometry" />
+        </mxCell>
+        <!-- xMotorQueue → motor_task → pulse / on / off chain -->
+        <mxCell id="e_m0" value="pop" style="endArrow=classic;html=1;strokeColor=#F9A825;strokeWidth=3;fontSize=11;fontStyle=1;" edge="1" parent="1" source="xMotorQueue" target="motor_task">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_m1" style="endArrow=classic;html=1;strokeColor=#B71C1C;strokeWidth=2;" edge="1" parent="1" source="motor_task" target="motor_pulse">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_m2" style="endArrow=classic;html=1;strokeColor=#B71C1C;strokeWidth=2;" edge="1" parent="1" source="motor_pulse" target="motor_on">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_m3" style="endArrow=classic;html=1;strokeColor=#B71C1C;strokeWidth=2;" edge="1" parent="1" source="motor_pulse" target="motor_off">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_m4" value="reads level" style="endArrow=classic;html=1;strokeColor=#B71C1C;strokeWidth=1;dashed=1;fontSize=10;" edge="1" parent="1" source="motor_on" target="adjustment">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_m5" value="advances level" style="endArrow=classic;html=1;strokeColor=#B71C1C;strokeWidth=1;dashed=1;fontSize=10;" edge="1" parent="1" source="adjustment" target="inc_lvl">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_m6" value="PWM" style="endArrow=classic;html=1;strokeColor=#4527A0;strokeWidth=2;fontSize=10;fontStyle=1;" edge="1" parent="1" source="motor_on" target="motor_pin">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <!-- post_conf → inc_lvl (auto escalation) -->
+        <mxCell id="e_esc" value="escalate (is_manual=false)" style="endArrow=classic;html=1;strokeColor=#6A1B9A;strokeWidth=2;dashed=1;fontSize=10;fontStyle=1;" edge="1" parent="1" source="post_conf" target="inc_lvl">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <!-- ============ BUTTON / MONITOR ============ -->
+        <mxCell id="xButtonQueue" value="xButtonQueue&#xa;(evt_btn_msg {EVT_BUT1/2/BOTH})" style="shape=parallelogram;perimeter=parallelogramPerimeter;whiteSpace=wrap;html=1;fillColor=#FFF9C4;strokeColor=#F9A825;fontSize=11;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="320" y="730" width="260" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="monitor_task" value="Monitor_Task()  [prio 1]&#xa;Switch on event type" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#1565C0;strokeColor=#0D47A1;fontColor=#FFFFFF;fontStyle=1;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="640" y="730" width="260" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="evt_b1" value="EVT_BUT1 (≥2 s long-press)&#xa;→ Show_Stats_Logs()&#xa;→ Sync_Logs_To_App()" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E3F2FD;strokeColor=#1565C0;fontSize=10;align=left;" vertex="1" parent="1">
+          <mxGeometry x="640" y="820" width="260" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="evt_b2" value="EVT_BUT2 (200 ms debounce)&#xa;→ increaseLVL() (is_manual=true)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E3F2FD;strokeColor=#1565C0;fontSize=10;align=left;" vertex="1" parent="1">
+          <mxGeometry x="640" y="890" width="260" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="evt_both" value="EVT_BOTH (200 ms debounce)&#xa;→ toggle debug_enabled" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E3F2FD;strokeColor=#1565C0;fontSize=10;align=left;" vertex="1" parent="1">
+          <mxGeometry x="640" y="950" width="260" height="50" as="geometry" />
+        </mxCell>
+        <!-- ISRs → xButtonQueue → monitor -->
+        <mxCell id="e_btn1" value="push" style="endArrow=classic;html=1;strokeColor=#F9A825;strokeWidth=3;fontSize=11;fontStyle=1;" edge="1" parent="1" source="btn_h1" target="xButtonQueue">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_btn2" value="push" style="endArrow=classic;html=1;strokeColor=#F9A825;strokeWidth=3;fontSize=11;fontStyle=1;" edge="1" parent="1" source="btn_h2" target="xButtonQueue">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_mon0" value="pop" style="endArrow=classic;html=1;strokeColor=#F9A825;strokeWidth=3;fontSize=11;fontStyle=1;" edge="1" parent="1" source="xButtonQueue" target="monitor_task">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_mon1" style="endArrow=classic;html=1;strokeColor=#0D47A1;strokeWidth=2;" edge="1" parent="1" source="monitor_task" target="evt_b1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_mon2" style="endArrow=classic;html=1;strokeColor=#0D47A1;strokeWidth=2;" edge="1" parent="1" source="monitor_task" target="evt_b2">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_mon3" style="endArrow=classic;html=1;strokeColor=#0D47A1;strokeWidth=2;" edge="1" parent="1" source="monitor_task" target="evt_both">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <!-- evt_b2 → increaseLVL (manual) -->
+        <mxCell id="e_mon4" value="manual (wraps)" style="endArrow=classic;html=1;strokeColor=#1565C0;strokeWidth=2;dashed=1;fontSize=10;fontStyle=1;" edge="1" parent="1" source="evt_b2" target="inc_lvl">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <!-- evt_b1 → BLE -->
+        <mxCell id="e_mon5" value="batch sync" style="endArrow=classic;html=1;strokeColor=#2E7D32;strokeWidth=1;dashed=1;fontSize=10;" edge="1" parent="1" source="evt_b1" target="ble_hw">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <!-- ============ DEBUG TASK (BOTTOM) ============ -->
+        <mxCell id="dbg_log" value="DEBUG_LOG(fmt, ...)&#xa;• early-out if !debug_enabled&#xa;• vsnprintf → xQueueSend (non-blocking)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E3F2FD;strokeColor=#1565C0;fontSize=10;align=left;" vertex="1" parent="1">
+          <mxGeometry x="320" y="1080" width="280" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="xDebugQueue" value="xDebugQueue&#xa;(evt_debug_msg {message[64]})" style="shape=parallelogram;perimeter=parallelogramPerimeter;whiteSpace=wrap;html=1;fillColor=#FFF9C4;strokeColor=#F9A825;fontSize=11;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="640" y="1085" width="260" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="dbg_task" value="Debug_task()  [prio 0 — lowest]&#xa;pop → printf &#39;[DEBUG]: ...&#39; to UART" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#1565C0;strokeColor=#0D47A1;fontColor=#FFFFFF;fontStyle=1;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="940" y="1085" width="280" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="uart" value="🖥️ UART → Serial Monitor" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#EDE7F6;strokeColor=#4527A0;fontSize=11;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="1260" y="1085" width="240" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="caller_note" value="Callers: any task / ISR may call DEBUG_LOG()&#xa;(Audio_task, Detection_task, Motor_task, Monitor_Task)" style="text;html=1;align=left;verticalAlign=middle;fontSize=10;fontStyle=2;fontColor=#555;" vertex="1" parent="1">
+          <mxGeometry x="40" y="1090" width="280" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="e_dbg0" style="endArrow=classic;html=1;strokeColor=#555;strokeWidth=1;dashed=1;" edge="1" parent="1" source="caller_note" target="dbg_log">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_dbg1" value="push" style="endArrow=classic;html=1;strokeColor=#F9A825;strokeWidth=3;fontSize=11;fontStyle=1;" edge="1" parent="1" source="dbg_log" target="xDebugQueue">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_dbg2" value="pop" style="endArrow=classic;html=1;strokeColor=#F9A825;strokeWidth=3;fontSize=11;fontStyle=1;" edge="1" parent="1" source="xDebugQueue" target="dbg_task">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_dbg3" style="endArrow=classic;html=1;strokeColor=#4527A0;strokeWidth=2;" edge="1" parent="1" source="dbg_task" target="uart">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <!-- ============ SHARED FLAGS PANEL ============ -->
+        <mxCell id="flags_group" value="SHARED FLAGS  (single-writer, multi-reader — safe on Cortex-M4)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#455A64;dashed=1;verticalAlign=top;fontSize=12;fontStyle=1;fontColor=#455A64;" vertex="1" parent="1">
+          <mxGeometry x="40" y="1200" width="2100" height="290" as="geometry" />
+        </mxCell>
+        <mxCell id="f_pulse" value="pulse_finish&#xa;W: MOTOR_PLUSE()&#xa;R: Motor_task,&#xa;   POSTURE_CONFIRMATION()" style="ellipse;whiteSpace=wrap;html=1;fillColor=#ECEFF1;strokeColor=#455A64;fontSize=10;align=center;" vertex="1" parent="1">
+          <mxGeometry x="80" y="1240" width="220" height="120" as="geometry" />
+        </mxCell>
+        <mxCell id="f_post" value="POSTURE_CON&#xa;W: Snore_sliding()&#xa;R: POSTURE_CONFIRMATION()" style="ellipse;whiteSpace=wrap;html=1;fillColor=#ECEFF1;strokeColor=#455A64;fontSize=10;align=center;" vertex="1" parent="1">
+          <mxGeometry x="340" y="1240" width="220" height="120" as="geometry" />
+        </mxCell>
+        <mxCell id="f_haptic" value="is_haptic_enabled&#xa;W: BLE GATT write,&#xa;   Monitor_Task&#xa;R: MOTOR_ON(),&#xa;   MOTOR_PLUSE()" style="ellipse;whiteSpace=wrap;html=1;fillColor=#ECEFF1;strokeColor=#455A64;fontSize=10;align=center;" vertex="1" parent="1">
+          <mxGeometry x="600" y="1240" width="240" height="120" as="geometry" />
+        </mxCell>
+        <mxCell id="f_dbg" value="debug_enabled&#xa;W: Monitor_Task (EVT_BOTH)&#xa;R: DEBUG_LOG()" style="ellipse;whiteSpace=wrap;html=1;fillColor=#ECEFF1;strokeColor=#455A64;fontSize=10;align=center;" vertex="1" parent="1">
+          <mxGeometry x="880" y="1240" width="220" height="120" as="geometry" />
+        </mxCell>
+        <mxCell id="f_mstatus" value="MOTOR_STATUS&#xa;W/R: MOTOR_ON(), MOTOR_OFF()&#xa;(internal mutex on PWM duty)" style="ellipse;whiteSpace=wrap;html=1;fillColor=#ECEFF1;strokeColor=#455A64;fontSize=10;align=center;" vertex="1" parent="1">
+          <mxGeometry x="1140" y="1240" width="240" height="120" as="geometry" />
+        </mxCell>
+        <mxCell id="f_level" value="motor level (LV1–LV5)&#xa;W: increaseLVL()&#xa;R: ADJUSTMENT()" style="ellipse;whiteSpace=wrap;html=1;fillColor=#ECEFF1;strokeColor=#455A64;fontSize=10;align=center;" vertex="1" parent="1">
+          <mxGeometry x="1420" y="1240" width="220" height="120" as="geometry" />
+        </mxCell>
+        <mxCell id="f_state" value="hello_sensor_state&#xa;{conn_id, peer_mtu, ...}&#xa;W: BLE event handler&#xa;R: Send_Log_To_App()" style="ellipse;whiteSpace=wrap;html=1;fillColor=#ECEFF1;strokeColor=#455A64;fontSize=10;align=center;" vertex="1" parent="1">
+          <mxGeometry x="1680" y="1240" width="240" height="120" as="geometry" />
+        </mxCell>
+        <mxCell id="flags_note" value="Legend:  W = writer  /  R = reader.  All flags are scalar booleans or small structs; no locking is required because each is written from a single owner.&#xa;See Detection_Logic.c · Motor_Controll.c · main.c · app_bt_event_handler.c" style="text;html=1;align=center;verticalAlign=middle;fontSize=10;fontStyle=2;fontColor=#455A64;" vertex="1" parent="1">
+          <mxGeometry x="80" y="1390" width="2040" height="50" as="geometry" />
+        </mxCell>
+        <!-- ============ SCHEDULER NOTE ============ -->
+        <mxCell id="sched_note" value="FreeRTOS Scheduler — preemptive, priority-based&#xa;5 = Audio_task   (highest)&#xa;4 = Detection_task&#xa;3 = Motor_task&#xa;1 = Monitor_Task&#xa;0 = Debug_task   (lowest, runs only when others idle)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFF8E1;strokeColor=#F9A825;fontSize=10;align=left;verticalAlign=top;fontStyle=0;" vertex="1" parent="1">
+          <mxGeometry x="1900" y="240" width="240" height="110" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+
+  <diagram name="SnoreGuard Flutter App (Simplified)" id="snoreguard-app-v2">
+    <mxGraphModel dx="1437" dy="866" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1600" pageHeight="1100" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="t1" parent="1" vertex="1" style="text;html=1;align=center;verticalAlign=middle;fontSize=22;fontStyle=1;fontColor=#1A237E;" value="SnoreGuard Flutter App &#8212; Simplified Function Blocks">
+          <mxGeometry x="200" y="10" width="1200" height="36" as="geometry" />
+        </mxCell>
+        <mxCell id="t2" parent="1" vertex="1" style="text;html=1;align=center;verticalAlign=middle;fontSize=13;fontStyle=2;fontColor=#555;" value="UI screens &#8594; Providers (state) &#8594; Services (BLE / DB) &#8594; Hardware &amp; Storage">
+          <mxGeometry x="200" y="48" width="1200" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="lg" parent="1" vertex="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FAFAFA;strokeColor=#9E9E9E;verticalAlign=top;fontStyle=1;fontSize=11;" value="LEGEND">
+          <mxGeometry x="40" y="80" width="200" height="160" as="geometry" />
+        </mxCell>
+        <mxCell id="lg1" parent="1" vertex="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E8EAF6;strokeColor=#283593;fontSize=10;" value="UI Screen">
+          <mxGeometry x="55" y="108" width="170" height="22" as="geometry" />
+        </mxCell>
+        <mxCell id="lg2" parent="1" vertex="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E1F5FE;strokeColor=#0277BD;fontSize=10;" value="Provider (state)">
+          <mxGeometry x="55" y="136" width="170" height="22" as="geometry" />
+        </mxCell>
+        <mxCell id="lg3" parent="1" vertex="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFF3E0;strokeColor=#E65100;fontSize=10;" value="Service / Database">
+          <mxGeometry x="55" y="164" width="170" height="22" as="geometry" />
+        </mxCell>
+        <mxCell id="lg4" parent="1" vertex="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#EDE7F6;strokeColor=#4527A0;fontSize=10;" value="External (HW / Storage)">
+          <mxGeometry x="55" y="192" width="170" height="22" as="geometry" />
+        </mxCell>
+        <mxCell id="lg5" parent="1" vertex="1" style="text;html=1;align=left;fontSize=10;" value="&#8594; calls / data flow">
+          <mxGeometry x="55" y="216" width="170" height="18" as="geometry" />
+        </mxCell>
+        <mxCell id="bg_ui" parent="1" vertex="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#283593;dashed=1;verticalAlign=top;fontSize=14;fontStyle=1;fontColor=#283593;" value="1.  USER INTERFACE  (Screens)">
+          <mxGeometry x="280" y="80" width="1280" height="170" as="geometry" />
+        </mxCell>
+        <mxCell id="ui_onb" parent="1" vertex="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E8EAF6;strokeColor=#283593;fontSize=12;fontStyle=1;align=center;verticalAlign=top;" value="Onboarding&#xa;&#xa;&#8226; Welcome&#xa;&#8226; Request BLE permissions&#xa;&#8226; Pair SnoreGuard device">
+          <mxGeometry x="300" y="115" width="290" height="120" as="geometry" />
+        </mxCell>
+        <mxCell id="ui_home" parent="1" vertex="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E8EAF6;strokeColor=#283593;fontSize=12;fontStyle=1;align=center;verticalAlign=top;" value="Home&#xa;&#xa;&#8226; Recent sleep sessions&#xa;&#8226; Weekly summary card&#xa;&#8226; Pull-to-refresh">
+          <mxGeometry x="610" y="115" width="290" height="120" as="geometry" />
+        </mxCell>
+        <mxCell id="ui_det" parent="1" vertex="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E8EAF6;strokeColor=#283593;fontSize=12;fontStyle=1;align=center;verticalAlign=top;" value="Session Detail&#xa;&#xa;&#8226; Snore-event timeline chart&#xa;&#8226; Stats (count, duration, success)&#xa;&#8226; Per-event list">
+          <mxGeometry x="920" y="115" width="290" height="120" as="geometry" />
+        </mxCell>
+        <mxCell id="ui_set" parent="1" vertex="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E8EAF6;strokeColor=#283593;fontSize=12;fontStyle=1;align=center;verticalAlign=top;" value="Settings&#xa;&#xa;&#8226; Device scan / connect&#xa;&#8226; Morning Sync button&#xa;&#8226; Haptic on/off + intensity">
+          <mxGeometry x="1230" y="115" width="310" height="120" as="geometry" />
+        </mxCell>
+        <mxCell id="bg_pr" parent="1" vertex="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#0277BD;dashed=1;verticalAlign=top;fontSize=14;fontStyle=1;fontColor=#0277BD;" value="2.  STATE  (Providers &#8212; ChangeNotifier)">
+          <mxGeometry x="280" y="280" width="1280" height="170" as="geometry" />
+        </mxCell>
+        <mxCell id="pr_set" parent="1" vertex="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E1F5FE;strokeColor=#0277BD;fontSize=12;fontStyle=1;align=center;verticalAlign=top;" value="SettingsProvider&#xa;&#xa;&#8226; loadSettings()&#xa;&#8226; completeOnboarding()&#xa;onboarding flag (persisted)">
+          <mxGeometry x="300" y="315" width="290" height="120" as="geometry" />
+        </mxCell>
+        <mxCell id="pr_sess" parent="1" vertex="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E1F5FE;strokeColor=#0277BD;fontSize=12;fontStyle=1;align=center;verticalAlign=top;" value="SessionProvider&#xa;&#xa;&#8226; loadRecentSessions()&#xa;&#8226; selectSession(date)&#xa;recent sessions, weekly summary">
+          <mxGeometry x="610" y="315" width="290" height="120" as="geometry" />
+        </mxCell>
+        <mxCell id="pr_ble" parent="1" vertex="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E1F5FE;strokeColor=#0277BD;fontSize=12;fontStyle=1;align=center;verticalAlign=top;" value="BleProvider&#xa;&#xa;&#8226; scan / connect / disconnect&#xa;&#8226; performMorningSync()&#xa;&#8226; setHapticEnabled / Level&#xa;connection state, sync progress">
+          <mxGeometry x="920" y="315" width="620" height="120" as="geometry" />
+        </mxCell>
+        <mxCell id="bg_sv" parent="1" vertex="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#E65100;dashed=1;verticalAlign=top;fontSize=14;fontStyle=1;fontColor=#E65100;" value="3.  SERVICES">
+          <mxGeometry x="280" y="480" width="1280" height="170" as="geometry" />
+        </mxCell>
+        <mxCell id="sv_db" parent="1" vertex="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFF3E0;strokeColor=#E65100;fontSize=12;fontStyle=1;align=center;verticalAlign=top;" value="Database  (DatabaseHelper + SnoreEventDao)&#xa;&#xa;&#8226; insertEvents() &#8212; batch insert + dedup&#xa;&#8226; getRecentSessions() / getEventsBySession()&#xa;&#8226; purgeOldEvents() &#8212; 7-day rolling window">
+          <mxGeometry x="300" y="515" width="600" height="120" as="geometry" />
+        </mxCell>
+        <mxCell id="sv_ble" parent="1" vertex="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFF3E0;strokeColor=#E65100;fontSize=12;fontStyle=1;align=center;verticalAlign=top;" value="BleService  (+ PacketParser, Constants)&#xa;&#xa;&#8226; scanForDevices() / connectToDevice()&#xa;&#8226; sendTimeSync() &#8212; sync clock to firmware&#xa;&#8226; startMorningSync() &#8212; stream snore events&#xa;&#8226; read/writeHaptic{Enabled, Intensity}">
+          <mxGeometry x="920" y="515" width="620" height="120" as="geometry" />
+        </mxCell>
+        <mxCell id="bg_ex" parent="1" vertex="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#4527A0;dashed=1;verticalAlign=top;fontSize=14;fontStyle=1;fontColor=#4527A0;" value="4.  EXTERNAL  (Storage &amp; Hardware)">
+          <mxGeometry x="280" y="680" width="1280" height="140" as="geometry" />
+        </mxCell>
+        <mxCell id="ex_pref" parent="1" vertex="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#EDE7F6;strokeColor=#4527A0;fontSize=11;fontStyle=1;align=center;" value="SharedPreferences&#xa;onboarding flag">
+          <mxGeometry x="300" y="715" width="220" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="ex_sql" parent="1" vertex="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#EDE7F6;strokeColor=#4527A0;fontSize=11;fontStyle=1;align=center;" value="SQLite&#xa;snoreguard.db&#xa;snore_events table">
+          <mxGeometry x="540" y="715" width="280" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="ex_fbp" parent="1" vertex="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#EDE7F6;strokeColor=#4527A0;fontSize=11;fontStyle=1;align=center;" value="flutter_blue_plus&#xa;phone BLE radio">
+          <mxGeometry x="840" y="715" width="280" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="ex_fw" parent="1" vertex="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#EDE7F6;strokeColor=#4527A0;fontSize=11;fontStyle=1;align=center;" value="SnoreGuard Firmware&#xa;(PSoC6, BLE Peripheral)">
+          <mxGeometry x="1140" y="715" width="380" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="flow" parent="1" vertex="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFDE7;strokeColor=#F9A825;fontSize=12;align=left;verticalAlign=top;fontStyle=0;" value="KEY FLOW &#8212; Morning Sync (the main feature)&#xa;&#xa;1.  User taps  [Sync Now]  in Settings.&#xa;2.  BleProvider.performMorningSync()  &#8594;  BleService.startMorningSync().&#xa;3.  Firmware streams 7-byte snore-event packets over BLE notify.&#xa;4.  PacketParser decodes each packet into a SnoreEvent.&#xa;5.  SnoreEventDao.insertEvents()  saves to SQLite (UNIQUE index dedups).&#xa;6.  App sends SyncAck &#8594; firmware clears its log.&#xa;7.  SessionProvider.loadRecentSessions()  refreshes the Home screen UI.">
+          <mxGeometry x="40" y="850" width="1500" height="200" as="geometry" />
+        </mxCell>
+        <mxCell id="e1" parent="1" edge="1" source="ui_onb" target="pr_set" style="endArrow=classic;html=1;strokeColor=#283593;strokeWidth=2;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e2" parent="1" edge="1" source="ui_home" target="pr_sess" style="endArrow=classic;html=1;strokeColor=#283593;strokeWidth=2;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e3" parent="1" edge="1" source="ui_det" target="pr_sess" style="endArrow=classic;html=1;strokeColor=#283593;strokeWidth=2;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e4" parent="1" edge="1" source="ui_set" target="pr_ble" style="endArrow=classic;html=1;strokeColor=#283593;strokeWidth=2;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e5" parent="1" edge="1" source="ui_onb" target="pr_ble" style="endArrow=classic;html=1;strokeColor=#283593;strokeWidth=1;dashed=1;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e6" parent="1" edge="1" source="pr_sess" target="sv_db" style="endArrow=classic;html=1;strokeColor=#0277BD;strokeWidth=2;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e7" parent="1" edge="1" source="pr_ble" target="sv_ble" style="endArrow=classic;html=1;strokeColor=#0277BD;strokeWidth=2;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e8" parent="1" edge="1" source="pr_ble" target="sv_db" style="endArrow=classic;html=1;strokeColor=#0277BD;strokeWidth=2;" value="save events">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e9" parent="1" edge="1" source="pr_set" target="ex_pref" style="endArrow=classic;html=1;strokeColor=#4527A0;strokeWidth=2;dashed=1;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e10" parent="1" edge="1" source="sv_db" target="ex_sql" style="endArrow=classic;html=1;strokeColor=#4527A0;strokeWidth=2;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e11" parent="1" edge="1" source="sv_ble" target="ex_fbp" style="endArrow=classic;html=1;strokeColor=#4527A0;strokeWidth=2;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e12" parent="1" edge="1" source="ex_fbp" target="ex_fw" style="endArrow=classic;html=1;strokeColor=#4527A0;strokeWidth=2;" value="GATT / BLE">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

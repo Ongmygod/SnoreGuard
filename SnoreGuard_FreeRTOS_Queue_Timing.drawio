@@ -1,0 +1,339 @@
+<mxfile host="app.diagrams.net" agent="Claude" pages="2">
+  <diagram name="FreeRTOS Tasks &amp; Queues" id="rtos-queues">
+    <mxGraphModel dx="1700" dy="1200" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1700" pageHeight="1200" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="t1" parent="1" vertex="1" style="text;html=1;align=center;verticalAlign=middle;fontSize=22;fontStyle=1;fontColor=#1A237E;" value="SnoreGuard Firmware &#8212; FreeRTOS Tasks, Queues &amp; Event Flow">
+          <mxGeometry x="200" y="10" width="1300" height="36" as="geometry" />
+        </mxCell>
+        <mxCell id="t2" parent="1" vertex="1" style="text;html=1;align=center;verticalAlign=middle;fontSize=13;fontStyle=2;fontColor=#555;" value="5 tasks (priority 0&#8211;5) communicate only via 4 FreeRTOS queues &#8212; producers send, consumers block on receive">
+          <mxGeometry x="200" y="48" width="1300" height="20" as="geometry" />
+        </mxCell>
+
+        <mxCell id="lg" parent="1" vertex="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FAFAFA;strokeColor=#9E9E9E;verticalAlign=top;fontStyle=1;fontSize=11;" value="LEGEND">
+          <mxGeometry x="40" y="80" width="220" height="180" as="geometry" />
+        </mxCell>
+        <mxCell id="lg1" parent="1" vertex="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#283593;strokeColor=#1A237E;fontColor=#FFFFFF;fontSize=10;fontStyle=1;" value="FreeRTOS Task">
+          <mxGeometry x="55" y="108" width="190" height="22" as="geometry" />
+        </mxCell>
+        <mxCell id="lg2" parent="1" vertex="1" style="shape=parallelogram;perimeter=parallelogramPerimeter;whiteSpace=wrap;html=1;fillColor=#FFF9C4;strokeColor=#F9A825;fontSize=10;fontStyle=1;" value="Queue (FIFO)">
+          <mxGeometry x="55" y="136" width="190" height="22" as="geometry" />
+        </mxCell>
+        <mxCell id="lg3" parent="1" vertex="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFCDD2;strokeColor=#B71C1C;fontSize=10;fontStyle=1;" value="ISR (Interrupt)">
+          <mxGeometry x="55" y="164" width="190" height="22" as="geometry" />
+        </mxCell>
+        <mxCell id="lg4" parent="1" vertex="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#EDE7F6;strokeColor=#4527A0;fontSize=10;" value="Hardware / Peripheral">
+          <mxGeometry x="55" y="192" width="190" height="22" as="geometry" />
+        </mxCell>
+        <mxCell id="lg5" parent="1" vertex="1" style="text;html=1;align=left;fontSize=10;" value="solid &#8594; xQueueSend / Receive">
+          <mxGeometry x="55" y="216" width="200" height="16" as="geometry" />
+        </mxCell>
+        <mxCell id="lg6" parent="1" vertex="1" style="text;html=1;align=left;fontSize=10;" value="dashed &#8594; HW read / actuate">
+          <mxGeometry x="55" y="234" width="200" height="16" as="geometry" />
+        </mxCell>
+
+        <mxCell id="bg_tasks" parent="1" vertex="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#283593;dashed=1;verticalAlign=top;fontSize=14;fontStyle=1;fontColor=#283593;" value="TASKS  (priority 5 = highest, 0 = idle background)">
+          <mxGeometry x="290" y="80" width="1380" height="200" as="geometry" />
+        </mxCell>
+        <mxCell id="task_audio" parent="1" vertex="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#283593;strokeColor=#1A237E;fontColor=#FFFFFF;fontSize=12;fontStyle=1;align=center;verticalAlign=top;" value="Audio_task&#xa;PRIO 5  (highest)&#xa;stack 8192&#xa;&#xa;Audio_Process()&#xa;&#8594; AI inference&#xa;delay 10 ms">
+          <mxGeometry x="310" y="115" width="240" height="155" as="geometry" />
+        </mxCell>
+        <mxCell id="task_det" parent="1" vertex="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#283593;strokeColor=#1A237E;fontColor=#FFFFFF;fontSize=12;fontStyle=1;align=center;verticalAlign=top;" value="Detection_task&#xa;PRIO 4&#xa;stack 1024&#xa;&#xa;Snore_sliding()&#xa;POSTURE_CONFIRMATION()&#xa;SNORE_DURA()">
+          <mxGeometry x="570" y="115" width="240" height="155" as="geometry" />
+        </mxCell>
+        <mxCell id="task_motor" parent="1" vertex="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#283593;strokeColor=#1A237E;fontColor=#FFFFFF;fontSize=12;fontStyle=1;align=center;verticalAlign=top;" value="Motor_task&#xa;PRIO 3&#xa;stack 512&#xa;&#xa;MOTOR_PLUSE()&#xa;MOTOR_OFF()&#xa;loop 100 ms">
+          <mxGeometry x="830" y="115" width="240" height="155" as="geometry" />
+        </mxCell>
+        <mxCell id="task_mon" parent="1" vertex="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#283593;strokeColor=#1A237E;fontColor=#FFFFFF;fontSize=12;fontStyle=1;align=center;verticalAlign=top;" value="Monitor_Task&#xa;PRIO 1&#xa;stack 512&#xa;&#xa;EVT_BUT1: Show_Stats / Sync&#xa;EVT_BUT2: increaseLVL&#xa;EVT_BOTH: toggle debug">
+          <mxGeometry x="1090" y="115" width="280" height="155" as="geometry" />
+        </mxCell>
+        <mxCell id="task_dbg" parent="1" vertex="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#283593;strokeColor=#1A237E;fontColor=#FFFFFF;fontSize=12;fontStyle=1;align=center;verticalAlign=top;" value="Debug_task&#xa;PRIO 0  (idle)&#xa;stack 512&#xa;&#xa;UART printf&#xa;&quot;[DEBUG]: ...&quot;">
+          <mxGeometry x="1390" y="115" width="260" height="155" as="geometry" />
+        </mxCell>
+
+        <mxCell id="bg_q" parent="1" vertex="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#F9A825;dashed=1;verticalAlign=top;fontSize=14;fontStyle=1;fontColor=#F57F17;" value="QUEUES  (xQueueCreate &#8212; only IPC mechanism between tasks)">
+          <mxGeometry x="290" y="320" width="1380" height="220" as="geometry" />
+        </mxCell>
+        <mxCell id="q_ai" parent="1" vertex="1" style="shape=parallelogram;perimeter=parallelogramPerimeter;whiteSpace=wrap;html=1;fillColor=#FFF9C4;strokeColor=#F9A825;fontSize=11;fontStyle=1;align=center;verticalAlign=top;" value="xAIQueue&#xa;capacity 5&#xa;evt_ai_result&#xa;{ char label[16] }&#xa;&#xa;&quot;snore&quot; / &quot;noise&quot;">
+          <mxGeometry x="320" y="360" width="220" height="160" as="geometry" />
+        </mxCell>
+        <mxCell id="q_motor" parent="1" vertex="1" style="shape=parallelogram;perimeter=parallelogramPerimeter;whiteSpace=wrap;html=1;fillColor=#FFF9C4;strokeColor=#F9A825;fontSize=11;fontStyle=1;align=center;verticalAlign=top;" value="xMotorQueue&#xa;capacity 5&#xa;evt_motor_trig&#xa;{ int trigger }&#xa;&#xa;1 = vibrate&#xa;0 = stop">
+          <mxGeometry x="600" y="360" width="220" height="160" as="geometry" />
+        </mxCell>
+        <mxCell id="q_btn" parent="1" vertex="1" style="shape=parallelogram;perimeter=parallelogramPerimeter;whiteSpace=wrap;html=1;fillColor=#FFF9C4;strokeColor=#F9A825;fontSize=11;fontStyle=1;align=center;verticalAlign=top;" value="xButtonQueue&#xa;capacity 5&#xa;evt_btn_msg&#xa;{ evt_button type }&#xa;&#xa;EVT_BUT1 / BUT2 / BOTH">
+          <mxGeometry x="1100" y="360" width="240" height="160" as="geometry" />
+        </mxCell>
+        <mxCell id="q_dbg" parent="1" vertex="1" style="shape=parallelogram;perimeter=parallelogramPerimeter;whiteSpace=wrap;html=1;fillColor=#FFF9C4;strokeColor=#F9A825;fontSize=11;fontStyle=1;align=center;verticalAlign=top;" value="xDebugQueue&#xa;capacity 10&#xa;evt_debug_msg&#xa;{ char message[64] }&#xa;&#xa;non-blocking from any task">
+          <mxGeometry x="1400" y="360" width="240" height="160" as="geometry" />
+        </mxCell>
+
+        <mxCell id="bg_ext" parent="1" vertex="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#4527A0;dashed=1;verticalAlign=top;fontSize=14;fontStyle=1;fontColor=#4527A0;" value="EXTERNAL  (peripherals &amp; ISRs)">
+          <mxGeometry x="40" y="580" width="1630" height="220" as="geometry" />
+        </mxCell>
+        <mxCell id="ext_mic" parent="1" vertex="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#EDE7F6;strokeColor=#4527A0;fontSize=11;fontStyle=1;align=center;verticalAlign=top;" value="Microphone (PDM/PCM)&#xa;16 kHz, 512 samples&#xa;Audio_Init()">
+          <mxGeometry x="60" y="620" width="220" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="ext_ai" parent="1" vertex="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#EDE7F6;strokeColor=#4527A0;fontSize=11;fontStyle=1;align=center;verticalAlign=top;" value="AI Model  IMAI_run()&#xa;DEEPCRAFT&#xa;label scores &#8594; best_label">
+          <mxGeometry x="310" y="620" width="240" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="ext_motor" parent="1" vertex="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#EDE7F6;strokeColor=#4527A0;fontSize=11;fontStyle=1;align=center;verticalAlign=top;" value="Haptic Motor  (PWM P9_1)&#xa;1 kHz, duty = LV1&#8211;LV5&#xa;6 pulse rounds">
+          <mxGeometry x="830" y="620" width="240" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="isr_b1" parent="1" vertex="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFCDD2;strokeColor=#B71C1C;fontSize=11;fontStyle=1;align=center;verticalAlign=top;" value="ISR  button_handler()&#xa;P9_2 falling edge&#xa;&#8594; EVT_BUT1 / EVT_BOTH">
+          <mxGeometry x="1100" y="610" width="240" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="isr_b2" parent="1" vertex="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFCDD2;strokeColor=#B71C1C;fontSize=11;fontStyle=1;align=center;verticalAlign=top;" value="ISR  button_handler_2()&#xa;P9_3 falling edge&#xa;&#8594; EVT_BUT2 / EVT_BOTH">
+          <mxGeometry x="1100" y="700" width="240" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="ext_uart" parent="1" vertex="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#EDE7F6;strokeColor=#4527A0;fontSize=11;fontStyle=1;align=center;verticalAlign=top;" value="UART Serial Monitor&#xa;115200 baud&#xa;&quot;[DEBUG]: ...&quot;">
+          <mxGeometry x="1400" y="620" width="240" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="ext_ble" parent="1" vertex="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#EDE7F6;strokeColor=#4527A0;fontSize=11;fontStyle=1;align=center;verticalAlign=top;" value="BLE GATT  Send_Log_To_App()&#xa;7-byte packet via notification">
+          <mxGeometry x="580" y="710" width="320" height="70" as="geometry" />
+        </mxCell>
+
+        <mxCell id="ea1" parent="1" edge="1" source="task_audio" target="q_ai" style="endArrow=classic;html=1;strokeColor=#F57F17;strokeWidth=3;fontSize=11;fontStyle=1;" value="xQueueSend">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="ea2" parent="1" edge="1" source="q_ai" target="task_det" style="endArrow=classic;html=1;strokeColor=#F57F17;strokeWidth=3;fontSize=11;fontStyle=1;" value="xQueueReceive&#xa;(blocks)">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="ea3" parent="1" edge="1" source="task_det" target="q_motor" style="endArrow=classic;html=1;strokeColor=#F57F17;strokeWidth=3;fontSize=11;fontStyle=1;" value="xQueueSend&#xa;(if snoring)">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="ea4" parent="1" edge="1" source="q_motor" target="task_motor" style="endArrow=classic;html=1;strokeColor=#F57F17;strokeWidth=3;fontSize=11;fontStyle=1;" value="xQueueReceive">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="ea5" parent="1" edge="1" source="isr_b1" target="q_btn" style="endArrow=classic;html=1;strokeColor=#B71C1C;strokeWidth=2;fontSize=10;fontStyle=1;" value="xQueueSendFromISR">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="ea6" parent="1" edge="1" source="isr_b2" target="q_btn" style="endArrow=classic;html=1;strokeColor=#B71C1C;strokeWidth=2;fontSize=10;fontStyle=1;" value="xQueueSendFromISR">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="ea7" parent="1" edge="1" source="q_btn" target="task_mon" style="endArrow=classic;html=1;strokeColor=#F57F17;strokeWidth=3;fontSize=11;fontStyle=1;" value="xQueueReceive">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="ea8" parent="1" edge="1" source="task_audio" target="q_dbg" style="endArrow=classic;html=1;strokeColor=#F57F17;strokeWidth=1;dashed=1;fontSize=10;" value="DEBUG_LOG()">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="ea9" parent="1" edge="1" source="task_det" target="q_dbg" style="endArrow=classic;html=1;strokeColor=#F57F17;strokeWidth=1;dashed=1;fontSize=10;" value="DEBUG_LOG()">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="ea10" parent="1" edge="1" source="task_motor" target="q_dbg" style="endArrow=classic;html=1;strokeColor=#F57F17;strokeWidth=1;dashed=1;fontSize=10;" value="DEBUG_LOG()">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="ea11" parent="1" edge="1" source="task_mon" target="q_dbg" style="endArrow=classic;html=1;strokeColor=#F57F17;strokeWidth=1;dashed=1;fontSize=10;" value="DEBUG_LOG()">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="ea12" parent="1" edge="1" source="q_dbg" target="task_dbg" style="endArrow=classic;html=1;strokeColor=#F57F17;strokeWidth=3;fontSize=11;fontStyle=1;" value="xQueueReceive">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <mxCell id="eh1" parent="1" edge="1" source="ext_mic" target="task_audio" style="endArrow=classic;html=1;strokeColor=#4527A0;strokeWidth=2;dashed=1;fontSize=10;" value="PCM samples">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="eh2" parent="1" edge="1" source="task_audio" target="ext_ai" style="endArrow=classic;html=1;strokeColor=#4527A0;strokeWidth=2;dashed=1;fontSize=10;" value="IMAI_run()">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="eh3" parent="1" edge="1" source="task_motor" target="ext_motor" style="endArrow=classic;html=1;strokeColor=#4527A0;strokeWidth=2;dashed=1;fontSize=10;" value="PWM duty">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="eh4" parent="1" edge="1" source="task_dbg" target="ext_uart" style="endArrow=classic;html=1;strokeColor=#4527A0;strokeWidth=2;dashed=1;fontSize=10;" value="printf">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="eh5" parent="1" edge="1" source="task_mon" target="ext_ble" style="endArrow=classic;html=1;strokeColor=#4527A0;strokeWidth=2;dashed=1;fontSize=10;" value="Sync_Logs_To_App()">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <mxCell id="note" parent="1" vertex="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFF8E1;strokeColor=#F9A825;fontSize=11;align=left;verticalAlign=top;" value="EVENT FLOW &#8212; main pipeline (linear, deadlock-free)&#xa;&#xa;1.  Mic samples &#8594; Audio_task &#8594; AI model classifies &quot;snore&quot;/&quot;noise&quot;&#xa;2.  Audio_task pushes evt_ai_result onto xAIQueue&#xa;3.  Detection_task pops it; Snore_sliding() (window=30, threshold=5) detects continuous snoring&#xa;4.  On detection &#8594; pushes evt_motor_trig{1} onto xMotorQueue&#xa;5.  Motor_task pops it &#8594; MOTOR_PLUSE() runs 6 vibration rounds via PWM&#xa;6.  POSTURE_CONFIRMATION() then watches AI labels for posture change (else increaseLVL)&#xa;7.  Buttons (P9_2 / P9_3) ISRs &#8594; xButtonQueue &#8594; Monitor_Task (Show_Stats / level / debug toggle)&#xa;8.  Any task can DEBUG_LOG() &#8594; xDebugQueue &#8594; Debug_task prints to UART (idle priority)">
+          <mxGeometry x="40" y="830" width="1630" height="200" as="geometry" />
+        </mxCell>
+
+        <mxCell id="sched" parent="1" vertex="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFDE7;strokeColor=#F9A825;fontSize=11;align=left;verticalAlign=top;fontStyle=0;" value="FreeRTOS scheduler &#8212; preemptive, priority-based&#xa;&#xa;PRIO 5  Audio_task     (highest, never starved)&#xa;PRIO 4  Detection_task&#xa;PRIO 3  Motor_task&#xa;PRIO 1  Monitor_Task&#xa;PRIO 0  Debug_task      (only runs when others idle)&#xa;&#xa;Higher-prio task preempts lower; equal prio = round-robin">
+          <mxGeometry x="40" y="280" width="240" height="220" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram name="Timing &amp; Event Sequence" id="rtos-timing">
+    <mxGraphModel dx="1700" dy="1100" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1700" pageHeight="1100" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="t1" parent="1" vertex="1" style="text;html=1;align=center;verticalAlign=middle;fontSize=22;fontStyle=1;fontColor=#1A237E;" value="FreeRTOS Event Timing &amp; Queue Sequence">
+          <mxGeometry x="200" y="10" width="1300" height="36" as="geometry" />
+        </mxCell>
+        <mxCell id="t2" parent="1" vertex="1" style="text;html=1;align=center;verticalAlign=middle;fontSize=13;fontStyle=2;fontColor=#555;" value="One detection cycle &#8212; how an audio frame becomes a haptic pulse">
+          <mxGeometry x="200" y="48" width="1300" height="20" as="geometry" />
+        </mxCell>
+
+        <mxCell id="hdr_t" parent="1" vertex="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FAFAFA;strokeColor=#9E9E9E;fontSize=12;fontStyle=1;align=center;" value="Time">
+          <mxGeometry x="40" y="100" width="120" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="hdr_a" parent="1" vertex="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#283593;strokeColor=#1A237E;fontColor=#FFFFFF;fontSize=12;fontStyle=1;align=center;" value="Audio_task  (P5)">
+          <mxGeometry x="170" y="100" width="280" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="hdr_d" parent="1" vertex="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#283593;strokeColor=#1A237E;fontColor=#FFFFFF;fontSize=12;fontStyle=1;align=center;" value="Detection_task  (P4)">
+          <mxGeometry x="460" y="100" width="280" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="hdr_m" parent="1" vertex="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#283593;strokeColor=#1A237E;fontColor=#FFFFFF;fontSize=12;fontStyle=1;align=center;" value="Motor_task  (P3)">
+          <mxGeometry x="750" y="100" width="240" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="hdr_mo" parent="1" vertex="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#283593;strokeColor=#1A237E;fontColor=#FFFFFF;fontSize=12;fontStyle=1;align=center;" value="Monitor_Task  (P1)">
+          <mxGeometry x="1000" y="100" width="240" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="hdr_db" parent="1" vertex="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#283593;strokeColor=#1A237E;fontColor=#FFFFFF;fontSize=12;fontStyle=1;align=center;" value="Debug_task  (P0)">
+          <mxGeometry x="1250" y="100" width="240" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="hdr_q" parent="1" vertex="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFF9C4;strokeColor=#F9A825;fontSize=12;fontStyle=1;align=center;" value="Queues">
+          <mxGeometry x="1500" y="100" width="160" height="40" as="geometry" />
+        </mxCell>
+
+        <mxCell id="r0_t" parent="1" vertex="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FAFAFA;strokeColor=#9E9E9E;fontSize=11;fontStyle=1;align=center;" value="T = 0 ms">
+          <mxGeometry x="40" y="150" width="120" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="r0_a" parent="1" vertex="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E8EAF6;strokeColor=#283593;fontSize=11;align=center;" value="Read 512 PCM samples&#xa;from PDM mic">
+          <mxGeometry x="170" y="150" width="280" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="r0_d" parent="1" vertex="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FAFAFA;strokeColor=#BDBDBD;fontSize=10;fontStyle=2;align=center;" value="blocked on xAIQueue">
+          <mxGeometry x="460" y="150" width="280" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="r0_m" parent="1" vertex="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FAFAFA;strokeColor=#BDBDBD;fontSize=10;fontStyle=2;align=center;" value="blocked on xMotorQueue">
+          <mxGeometry x="750" y="150" width="240" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="r0_mo" parent="1" vertex="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FAFAFA;strokeColor=#BDBDBD;fontSize=10;fontStyle=2;align=center;" value="blocked on xButtonQueue">
+          <mxGeometry x="1000" y="150" width="240" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="r0_db" parent="1" vertex="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FAFAFA;strokeColor=#BDBDBD;fontSize=10;fontStyle=2;align=center;" value="blocked on xDebugQueue">
+          <mxGeometry x="1250" y="150" width="240" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="r0_q" parent="1" vertex="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFDE7;strokeColor=#F9A825;fontSize=10;align=center;" value="all empty">
+          <mxGeometry x="1500" y="150" width="160" height="60" as="geometry" />
+        </mxCell>
+
+        <mxCell id="r1_t" parent="1" vertex="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FAFAFA;strokeColor=#9E9E9E;fontSize=11;fontStyle=1;align=center;" value="T &#8776; 50 ms">
+          <mxGeometry x="40" y="220" width="120" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="r1_a" parent="1" vertex="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E8EAF6;strokeColor=#283593;fontSize=11;align=center;" value="Audio_Process()&#xa;normalize &#8594; IMAI_run()&#xa;best_label, max_score">
+          <mxGeometry x="170" y="220" width="280" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="r1_d" parent="1" vertex="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FAFAFA;strokeColor=#BDBDBD;fontSize=10;fontStyle=2;align=center;" value="(still blocked)">
+          <mxGeometry x="460" y="220" width="280" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="r1_m" parent="1" vertex="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FAFAFA;strokeColor=#BDBDBD;fontSize=10;fontStyle=2;align=center;" value="(blocked)">
+          <mxGeometry x="750" y="220" width="240" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="r1_mo" parent="1" vertex="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FAFAFA;strokeColor=#BDBDBD;fontSize=10;fontStyle=2;align=center;" value="(blocked)">
+          <mxGeometry x="1000" y="220" width="240" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="r1_db" parent="1" vertex="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FAFAFA;strokeColor=#BDBDBD;fontSize=10;fontStyle=2;align=center;" value="(blocked)">
+          <mxGeometry x="1250" y="220" width="240" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="r1_q" parent="1" vertex="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFDE7;strokeColor=#F9A825;fontSize=10;align=center;" value="empty">
+          <mxGeometry x="1500" y="220" width="160" height="60" as="geometry" />
+        </mxCell>
+
+        <mxCell id="r2_t" parent="1" vertex="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FAFAFA;strokeColor=#9E9E9E;fontSize=11;fontStyle=1;align=center;" value="T &#8776; 100 ms">
+          <mxGeometry x="40" y="290" width="120" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="r2_a" parent="1" vertex="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFF3E0;strokeColor=#E65100;fontSize=11;fontStyle=1;align=center;" value="xQueueSend(xAIQueue, &quot;snore&quot;)&#xa;then vTaskDelay(10ms)">
+          <mxGeometry x="170" y="290" width="280" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="r2_d" parent="1" vertex="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E8EAF6;strokeColor=#283593;fontSize=11;align=center;" value="UNBLOCKS &#8212; preempts Audio&#xa;Snore_sliding() updates window">
+          <mxGeometry x="460" y="290" width="280" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="r2_m" parent="1" vertex="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FAFAFA;strokeColor=#BDBDBD;fontSize=10;fontStyle=2;align=center;" value="(blocked)">
+          <mxGeometry x="750" y="290" width="240" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="r2_mo" parent="1" vertex="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FAFAFA;strokeColor=#BDBDBD;fontSize=10;fontStyle=2;align=center;" value="(blocked)">
+          <mxGeometry x="1000" y="290" width="240" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="r2_db" parent="1" vertex="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FAFAFA;strokeColor=#BDBDBD;fontSize=10;fontStyle=2;align=center;" value="(blocked)">
+          <mxGeometry x="1250" y="290" width="240" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="r2_q" parent="1" vertex="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFF9C4;strokeColor=#F9A825;fontSize=10;fontStyle=1;align=center;" value="xAIQueue&#xa;1 / 5">
+          <mxGeometry x="1500" y="290" width="160" height="60" as="geometry" />
+        </mxCell>
+
+        <mxCell id="r3_t" parent="1" vertex="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FAFAFA;strokeColor=#9E9E9E;fontSize=11;fontStyle=1;align=center;" value="T &#8776; 110 ms&#xa;(snore detected)">
+          <mxGeometry x="40" y="360" width="120" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="r3_a" parent="1" vertex="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FAFAFA;strokeColor=#BDBDBD;fontSize=10;fontStyle=2;align=center;" value="(in delay)">
+          <mxGeometry x="170" y="360" width="280" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="r3_d" parent="1" vertex="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFF3E0;strokeColor=#E65100;fontSize=11;fontStyle=1;align=center;" value="Total_Snore &#8805; 5 in 30-frame window&#xa;xQueueSend(xMotorQueue, trig=1)">
+          <mxGeometry x="460" y="360" width="280" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="r3_m" parent="1" vertex="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E8EAF6;strokeColor=#283593;fontSize=11;align=center;" value="UNBLOCKS&#xa;pulse_finish = false">
+          <mxGeometry x="750" y="360" width="240" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="r3_mo" parent="1" vertex="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FAFAFA;strokeColor=#BDBDBD;fontSize=10;fontStyle=2;align=center;" value="(blocked)">
+          <mxGeometry x="1000" y="360" width="240" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="r3_db" parent="1" vertex="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FAFAFA;strokeColor=#BDBDBD;fontSize=10;fontStyle=2;align=center;" value="(blocked)">
+          <mxGeometry x="1250" y="360" width="240" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="r3_q" parent="1" vertex="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFF9C4;strokeColor=#F9A825;fontSize=10;fontStyle=1;align=center;" value="xMotorQueue&#xa;1 / 5">
+          <mxGeometry x="1500" y="360" width="160" height="60" as="geometry" />
+        </mxCell>
+
+        <mxCell id="r4_t" parent="1" vertex="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FAFAFA;strokeColor=#9E9E9E;fontSize=11;fontStyle=1;align=center;" value="T &#8776; 120&#8211;1100 ms&#xa;(haptic pulses)">
+          <mxGeometry x="40" y="430" width="120" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="r4_a" parent="1" vertex="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E8EAF6;strokeColor=#283593;fontSize=11;align=center;" value="continues reading frames&#xa;(every 10 ms)">
+          <mxGeometry x="170" y="430" width="280" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="r4_d" parent="1" vertex="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E8EAF6;strokeColor=#283593;fontSize=10;align=center;" value="watches AI labels for&#xa;POSTURE_CONFIRMATION">
+          <mxGeometry x="460" y="430" width="280" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="r4_m" parent="1" vertex="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFF3E0;strokeColor=#E65100;fontSize=11;fontStyle=1;align=center;" value="MOTOR_PLUSE() x 6 rounds&#xa;PWM 1 kHz, duty = LV%&#xa;then pulse_finish = true">
+          <mxGeometry x="750" y="430" width="240" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="r4_mo" parent="1" vertex="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FAFAFA;strokeColor=#BDBDBD;fontSize=10;fontStyle=2;align=center;" value="(blocked)">
+          <mxGeometry x="1000" y="430" width="240" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="r4_db" parent="1" vertex="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E8EAF6;strokeColor=#283593;fontSize=10;align=center;" value="prints any DEBUG_LOG&#xa;when CPU idle">
+          <mxGeometry x="1250" y="430" width="240" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="r4_q" parent="1" vertex="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFF9C4;strokeColor=#F9A825;fontSize=10;fontStyle=1;align=center;" value="xDebugQueue&#xa;variable">
+          <mxGeometry x="1500" y="430" width="160" height="60" as="geometry" />
+        </mxCell>
+
+        <mxCell id="r5_t" parent="1" vertex="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFCDD2;strokeColor=#B71C1C;fontSize=11;fontStyle=1;align=center;" value="ASYNC&#xa;Button press">
+          <mxGeometry x="40" y="500" width="120" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="r5_isr" parent="1" vertex="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFCDD2;strokeColor=#B71C1C;fontSize=11;align=center;" value="ISR fires &#8212; button_handler() / _2()&#xa;builds evt_btn_msg, calls xQueueSendFromISR()&#xa;then portYIELD_FROM_ISR(...)">
+          <mxGeometry x="170" y="500" width="820" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="r5_mo" parent="1" vertex="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFF3E0;strokeColor=#E65100;fontSize=11;fontStyle=1;align=center;" value="UNBLOCKS&#xa;dispatch on type">
+          <mxGeometry x="1000" y="500" width="240" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="r5_db" parent="1" vertex="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FAFAFA;strokeColor=#BDBDBD;fontSize=10;fontStyle=2;align=center;" value="(blocked)">
+          <mxGeometry x="1250" y="500" width="240" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="r5_q" parent="1" vertex="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFF9C4;strokeColor=#F9A825;fontSize=10;fontStyle=1;align=center;" value="xButtonQueue&#xa;1 / 5">
+          <mxGeometry x="1500" y="500" width="160" height="60" as="geometry" />
+        </mxCell>
+
+        <mxCell id="r6_t" parent="1" vertex="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FAFAFA;strokeColor=#9E9E9E;fontSize=11;fontStyle=1;align=center;" value="post-button">
+          <mxGeometry x="40" y="570" width="120" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="r6_act" parent="1" vertex="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E8EAF6;strokeColor=#283593;fontSize=11;align=left;verticalAlign=top;" value="Monitor_Task dispatch table:&#xa;&#xa;  EVT_BUT1  (P9_2, 2 s hold)   &#8594;  Show_Stats_Logs() + Sync_Logs_To_App()  (BLE notify)&#xa;  EVT_BUT2  (P9_3, 200 ms debounce)  &#8594;  increaseLVL()  (next intensity step)&#xa;  EVT_BOTH  (both 200 ms)            &#8594;  toggle debug_enabled flag">
+          <mxGeometry x="170" y="570" width="1320" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="r6_q" parent="1" vertex="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFDE7;strokeColor=#F9A825;fontSize=10;align=center;" value="empty after consume">
+          <mxGeometry x="1500" y="570" width="160" height="80" as="geometry" />
+        </mxCell>
+
+        <mxCell id="rules" parent="1" vertex="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFF8E1;strokeColor=#F9A825;fontSize=11;align=left;verticalAlign=top;" value="SCHEDULER RULES OBSERVED IN THIS TIMELINE&#xa;&#xa;&#8226;  xQueueReceive(..., portMAX_DELAY) puts a task in the Blocked state &#8212; it consumes zero CPU until data arrives.&#xa;&#8226;  When a higher-priority task unblocks (e.g. Detection on xAIQueue), the scheduler PREEMPTS the current task immediately.&#xa;&#8226;  ISRs use xQueueSendFromISR + portYIELD_FROM_ISR so the wake-up happens at ISR exit, not on the next tick.&#xa;&#8226;  Debug_task (PRIO 0) only runs when every other task is blocked &#8212; that&apos;s why prints never delay detection.&#xa;&#8226;  vTaskDelay(10 ms) in Audio_task gives lower-priority tasks a guaranteed slice of CPU each cycle.&#xa;&#8226;  Flow is strictly linear (Audio &#8594; xAIQueue &#8594; Detection &#8594; xMotorQueue &#8594; Motor) &#8212; no back-edges &#8594; deadlock-free.">
+          <mxGeometry x="40" y="680" width="1620" height="180" as="geometry" />
+        </mxCell>
+
+        <mxCell id="cs" parent="1" vertex="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFDE7;strokeColor=#F9A825;fontSize=11;align=left;verticalAlign=top;" value="CONTEXT SWITCH on xQueueSend (T &#8776; 100 ms)&#xa;&#xa;1.  Audio_task calls xQueueSend(xAIQueue, ...).&#xa;2.  Kernel sees Detection_task (P4) was blocked on this queue and is now ready.&#xa;3.  P4 &gt; current Audio frame's residual slice &#8212; but Audio is P5 (higher), so it FINISHES its line.&#xa;4.  When Audio next calls vTaskDelay(10 ms), kernel switches in Detection_task.&#xa;5.  Detection runs Snore_sliding(); on positive, sends to xMotorQueue, then loops back to xQueueReceive (blocks).&#xa;6.  Motor_task (P3) unblocks &#8212; runs because no higher-priority task is ready.">
+          <mxGeometry x="40" y="880" width="1620" height="170" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

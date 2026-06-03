@@ -49,3 +49,6 @@ kosen_proposal_v18.txt
 *.log
 Thumbs.db
 .DS_Store
+
+# Large archive (exceeds GitHub 100MB limit)
+snoreguard_app.zip
